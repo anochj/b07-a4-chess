@@ -1,0 +1,343 @@
+#include "MoveValidator.h"
+
+bool MoveValidator :: isPathClear(const Move& move, const GameState& game, std:: string description) const{
+    if (description == "diagnal") {
+    int smaller = 0;
+    int bigger = 0;
+    int x = 0;
+    int dir = 0;
+
+    if (move.start.y < move.end.y) {
+        smaller = move.start.y;
+        bigger = move.end.y;
+        x = move.start.x;
+
+        if (move.end.x > move.start.x) {
+            dir = 1;
+        } else {
+            dir = -1;
+        }
+
+} else {
+    smaller = move.end.y;
+    bigger = move.start.y;
+    x = move.end.x;
+
+    if (move.start.x > move.end.x) {
+        dir = 1;
+    } else {
+        dir = -1;
+    }
+}
+
+    for (int i = smaller + 1; i < bigger; i++) {
+        x += dir;
+
+        if (game.getBoard().getPiece({x, i}) != nullptr) {
+            return false;
+        }
+    }
+        
+    } else if (description == "vertical"){
+        int smaller = 0;
+        int bigger = 0;
+        if (move.start.y < move.end.y){
+            smaller = move.start.y;
+            bigger = move.end.y;
+        } else {
+            smaller = move.end.y;
+            bigger = move.start.y;
+        }
+
+        for (int i = smaller + 1; i < bigger; i++){
+            if (game.getBoard().getPiece({move.start.x, i}) != nullptr){
+                return false;
+            }
+        }
+    } else {
+        int smaller = 0;
+        int bigger = 0;
+        if (move.start.x < move.end.x){
+            smaller = move.start.x;
+            bigger = move.end.x;
+        } else {
+            smaller = move.end.x;
+            bigger = move.start.x;
+        }
+
+        for (int i = smaller + 1; i < bigger; i++){
+            if (game.getBoard().getPiece({i, move.start.y}) != nullptr){
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+bool MoveValidator :: checkKingMovement(const Move& move) const {
+    if (move.end.x == move.start.x && move.end.y == move.start.y + 1){
+            return true;
+        } 
+        if (move.end.x == move.start.x && move.end.y == move.start.y - 1){
+            return true;
+        }
+        
+        if (move.end.x == move.start.x + 1 && move.end.y == move.start.y){
+            return true;
+        }
+
+        if (move.end.x == move.start.x - 1 && move.end.y == move.start.y){
+            return true;
+        }
+
+        if (move.end.x == move.start.x + 1 && move.end.y == move.start.y + 1){
+            return true;
+        }
+
+        if (move.end.x == move.start.x + 1 && move.end.y == move.start.y - 1){
+            return true;
+        }
+
+        if (move.end.x == move.start.x - 1 && move.end.y == move.start.y + 1){
+            return true;
+        }
+
+        if (move.end.x == move.start.x - 1 && move.end.y == move.start.y - 1){
+            return true;
+        }
+        return false;
+}
+
+bool MoveValidator :: checkQueenMovement(const Move& move, const GameState& game) const{
+    if (move.end.x == move.start.x){
+        return (move.end.y != move.start.y) && isPathClear(move, game, "vertical");
+    } else if (move.end.y == move.start.y){
+        return (move.end.x != move.start.x) && isPathClear(move, game, "horizontal");
+    } else if ((move.end.y - move.start.y) == (move.end.x - move.start.x) || (move.end.y - move.start.y) == -(move.end.x - move.start.x)) {
+        return (move.end.y != move.start.y) && isPathClear(move, game, "diagnal");
+    }
+    return false;
+}
+
+bool MoveValidator :: checkRookMovement(const Move& move, const GameState& game) const{
+    if (move.end.x == move.start.x){
+        return (move.end.y != move.start.y) && isPathClear(move, game, "vertical");
+    } else if (move.end.y == move.start.y){
+        return (move.end.x != move.start.x) && isPathClear(move, game, "horizontal");
+    }
+    return false;
+}
+bool MoveValidator :: checkBishopMovement(const Move& move, const GameState& game) const{
+    if ((move.end.y - move.start.y) == (move.end.x - move.start.x) || (move.end.y - move.start.y) == -(move.end.x - move.start.x)) {
+        return (move.end.x != move.start.x) && isPathClear(move, game, "diagnal");
+    }
+    return false;
+}
+bool MoveValidator :: checkKnightMovement(const Move& move) const{
+    if ((move.end.y - move.start.y == 2) && (move.end.x - move.start.x == 1)) {
+        return true;
+    } if ((move.end.y - move.start.y == 2) && (move.end.x - move.start.x == -1)) {
+        return true;
+    } else if ((move.end.y - move.start.y == 1) && (move.end.x - move.start.x == 2)) {
+        return true;
+    } else if ((move.end.y - move.start.y == 1) && (move.end.x - move.start.x == -2)) {
+        return true;
+    } else if ((move.end.y - move.start.y == -1) && (move.end.x - move.start.x == -2)) {
+        return true;
+    } else if ((move.end.y - move.start.y == -1) && (move.end.x - move.start.x == 2)) {
+        return true;
+    } else if ((move.end.y - move.start.y == -2) && (move.end.x - move.start.x == -1)) {
+        return true;
+    }else if ((move.end.y - move.start.y == -2) && (move.end.x - move.start.x == 1)) {
+        return true;
+    } 
+    return false;
+}
+bool MoveValidator::checkPawnMovement(const Move& move, const GameState& game, Colour currentTurn) const{
+     Piece* end_object = game.getBoard().getPiece(move.end);
+     if (currentTurn == WHITE && move.end.x == move.start.x && move.end.y == move.start.y + 1 && end_object == nullptr){
+        return true;
+    }
+
+    if (currentTurn == BLACK && move.end.x == move.start.x && move.end.y == move.start.y - 1 && end_object == nullptr){
+        return true;
+    }
+
+    if (currentTurn == WHITE && (move.end.x == move.start.x - 1 || move.end.x == move.start.x + 1)  && move.end.y == move.start.y + 1 && end_object != nullptr && end_object->getColour() == BLACK){
+        return true;
+    }
+
+    if (currentTurn == BLACK && (move.end.x == move.start.x - 1 || move.end.x == move.start.x + 1)  && move.end.y == move.start.y - 1 && end_object != nullptr && end_object->getColour() == WHITE){
+        return true;
+    }
+
+    if (currentTurn == WHITE && move.start.y == 1 && move.end.x == move.start.x && move.end.y == move.start.y + 2 && game.getBoard().getPiece({move.start.x, move.start.y + 1}) == nullptr && end_object == nullptr){
+        return true;
+    }
+
+    if (currentTurn == BLACK && move.start.y == 6 && move.end.x == move.start.x && move.end.y == move.start.y - 2 && game.getBoard().getPiece({move.start.x, move.start.y - 1}) == nullptr && end_object == nullptr){
+        return true;
+    }
+
+    return false;
+}
+
+bool MoveValidator::checkPawnAttack(const Move& move, Colour currentTurn) const {
+
+    if (currentTurn == WHITE && move.end.y == move.start.y + 1 && (move.end.x == move.start.x + 1 || move.end.x == move.start.x - 1)) {
+        return true;
+    }
+
+    if (currentTurn == BLACK && move.end.y == move.start.y - 1 && (move.end.x == move.start.x + 1 || move.end.x == move.start.x - 1)) {
+        return true;
+    }
+
+    return false;
+}
+
+
+Coordinate MoveValidator :: findKing (const GameState& game, Colour colour) const{
+    for (int i = 0; i < 8; i++){
+        for (int j =0; j < 8; j++){
+            Piece* chosen_piece = game.getBoard().getPiece({i,j});
+
+            if (chosen_piece == nullptr){
+                continue;
+            }
+
+            if (chosen_piece ->getColour() != colour){
+                continue;
+            }
+
+            if (chosen_piece ->getType() == KING){
+                return {i,j};
+            }
+
+
+        }
+    }
+    return {8,8};
+}
+
+bool MoveValidator :: isAttacked (const GameState& game, Coordinate kingPiece, Colour otherColour) const{
+    for (int i = 0; i < 8; i++){
+        for (int j = 0; j < 8; j++){
+            Piece* chosen_piece = game.getBoard().getPiece({i,j});
+
+            if (chosen_piece == nullptr){
+                continue;
+            }
+
+            if (chosen_piece ->getColour() != otherColour){
+                continue;
+            }
+
+            PieceType type = chosen_piece->getType();
+            Move move = {{i, j}, kingPiece};
+
+            if (type == KING){
+                if (checkKingMovement(move)){
+                    return true;
+                }
+            } else if (type == QUEEN){
+                if (checkQueenMovement(move, game)){
+                    return true;
+                }
+            } else if (type == ROOK){
+                if (checkRookMovement(move, game)){
+                    return true;
+                }
+            } else if (type == BISHOP){
+                if (checkBishopMovement(move, game)){
+                    return true;
+                }
+            } else if (type == KNIGHT){
+                if (checkKnightMovement(move)){
+                    return true;
+                }
+            } else if (type == PAWN){
+                if (checkPawnAttack(move, otherColour)){
+                    return true;
+                }
+            }
+            
+        }
+    }
+    return false;
+}
+
+bool MoveValidator :: isCheckState (const GameState& game, Colour colour) const{
+    Coordinate kingPiece = findKing(game, colour);
+
+    if (kingPiece.x == 8 && kingPiece.y == 8) {
+        return false;
+    }
+
+    if (colour == WHITE){
+        return isAttacked (game, kingPiece, BLACK);
+    }
+    return isAttacked (game, kingPiece, WHITE);
+}
+
+bool MoveValidator :: isLegalMove(const GameState& game, const Move& move, const Colour& currentTurn) const{
+    if (move.start.x >= 8 || move.start.x < 0 || move.start.y < 0 || move.start.y >= 8){
+            return false;
+        }
+
+    if (move.end.x >= 8 || move.end.y >= 8 || move.end.x < 0 || move.end.y < 0){
+            return false;
+        }
+
+    Piece* start_object = game.getBoard().getPiece(move.start);
+    Piece* end_object = game.getBoard().getPiece(move.end);
+
+    if (start_object == nullptr){
+        return false;
+    }
+
+    if (start_object ->getColour() != currentTurn){
+        return false;
+    }
+
+    PieceType start_type = start_object ->getType();
+
+    if (end_object != nullptr && start_object->getColour() == end_object->getColour()){
+        return false;
+    }
+
+    if (start_type == KING){
+        return checkKingMovement(move);
+    } else if (start_type == QUEEN){
+        return checkQueenMovement(move, game); 
+    } else if (start_type == ROOK){
+        return checkRookMovement(move, game); 
+    } else if (start_type == BISHOP){
+        return checkBishopMovement(move, game); 
+    } else if (start_type == KNIGHT){
+        return checkKnightMovement(move); 
+    } else if (start_type == PAWN){
+        return checkPawnMovement(move, game, currentTurn); 
+    }
+
+    return false;
+}
+
+std::vector <Move> MoveValidator :: getAllLegalMoves(const GameState &game) const{
+    std::vector<Move> allLegalMoves;
+    Colour currentTurn = game.getCurrentTurn();
+
+    for (int i = 0; i < 8; i++){
+        for (int j = 0; j < 8; j++){
+            for (int k = 0; k < 8; k++){
+                for (int m = 0; m < 8; m++){
+                    Move move = {{i, j}, {k, m}};
+                    if (isLegalMove(game, move, currentTurn)){
+                        allLegalMoves.push_back(move);
+                    }
+
+                }
+            }
+        }
+    }
+    return allLegalMoves;
+}

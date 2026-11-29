@@ -1,9 +1,11 @@
+
 #pragma once
 
 #include "core/Types.h"
 #include "board/Move.h"
-#include "core/GameState.h"
 #include <vector>
+
+class GameState;
 
 class Piece {
     Colour colour;
