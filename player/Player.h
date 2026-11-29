@@ -1,15 +1,23 @@
 #pragma once
 
-#include "board/Board.h"
 #include "board/Move.h"
 #include "core/Types.h"
+class GameState;
 
 class Player {
+protected:
     Colour colour;
 
-    int wins;
-    int loses;
+private:
+    int wins=0;
+    int loses=0;
 
 public:
-    virtual Move getMove(Board board);
+    Player(Colour colour);
+
+    virtual ~Player();
+
+    virtual Move getMove(const GameState &state) = 0;
+    
+    Colour getColour() const;
 };
