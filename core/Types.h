@@ -6,7 +6,6 @@ enum Colour {
 };
 
 enum PieceType {
-    EMPTY,
     KING, 
     QUEEN,
     ROOK,

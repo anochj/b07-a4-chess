@@ -6,7 +6,7 @@
 
 class GameState {
     Board board;
-    Colour currentTurn;
+    Colour currentTurn = WHITE;
 
     // fields to track the state for castling
     bool canBlackQueenSideCastle = false;
@@ -18,5 +18,22 @@ class GameState {
     std::optional<Coordinate> enPassantTarget = std::nullopt; // the pawn that did a double push on the previous move
 
 public:
+    GameState();
+    Colour getCurrentTurn() const;
+    void setCurrentTurn(Colour currTurn);
+    const Board& getBoard() const;
+
+    std::optional<Coordinate> getEnPassantTarget() const;
+    void setEnPassantTarget(std::optional<Coordinate> target);
+
+    bool getCanBlackQueenSideCastle() const;
+    bool getCanBlackKingSideCastle() const;
+    bool getCanWhiteQueenSideCastle() const;
+    bool getCanWhiteKingSideCastle() const;
+
+    void setCanBlackQueenSideCastle(bool move);
+    void setCanBlackKingSideCastle(bool move);
+    void setCanWhiteQueenSideCastle(bool move);
+    void setCanWhiteKingSideCastle(bool move);
     
 };
