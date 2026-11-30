@@ -8,10 +8,6 @@ class Player {
 protected:
     Colour colour;
 
-private:
-    int wins=0;
-    int loses=0;
-
 public:
     Player(Colour colour);
 

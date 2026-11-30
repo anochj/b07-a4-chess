@@ -1,6 +1,6 @@
 #include "Player.h"
 
-Player::Player(Colour colour) : colour{colour} , wins{0}, loses{0} {}
+Player::Player(Colour colour) : colour{colour} {}
 
 Player::~Player(){}
 
