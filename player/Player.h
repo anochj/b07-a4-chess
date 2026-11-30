@@ -13,7 +13,7 @@ public:
 
     virtual ~Player();
 
-    virtual Move getMove(const GameState &state) = 0;
-    
+    virtual Move getMove(const GameState& state);
     Colour getColour() const;
+    virtual bool isHuman() const = 0;
 };
