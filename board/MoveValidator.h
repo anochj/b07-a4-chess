@@ -19,6 +19,7 @@ public:
     Coordinate findKing (const GameState& game, Colour colour) const;
     bool isAttacked (const GameState& game, Coordinate kingPiece, Colour otherColour) const;
     bool isCheckState (const GameState& game, Colour colour) const;
+    int numberOfKings(const GameState &game, Colour colour) const;
 
     bool isCheckmate(GameState& game, Colour colour) const;
     bool isStalemate(GameState& game, Colour colour) const;
@@ -29,4 +30,6 @@ public:
     
     bool isLegalMove(GameState& game, const Move& move, const Colour& currentTurn) const;
     std::vector <Move> getAllLegalMoves(GameState &game, Colour colour) const;
+
+    bool arePawnsOnEdgeRows(GameState &game) const;
 };

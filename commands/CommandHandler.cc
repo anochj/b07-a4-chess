@@ -121,7 +121,7 @@ void CommandHandler::execute(const std::string &command) {
         } else if (cmd == "setup") {
             if (!args.empty())
                 throw std::invalid_argument("Expected no arguments.");
-            game.beginSetup();
+            game.startSetup();
             return;
         }
         else

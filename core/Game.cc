@@ -1,0 +1,200 @@
+#include "Game.h"
+#include "player/Player.h"
+#include "player/HumanPlayer.h"
+#include "core/Types.h"
+#include "board/MoveValidator.h"
+#include "pieces/King.h"
+#include "pieces/Queen.h"
+#include "pieces/Rook.h"
+#include "pieces/Bishop.h"
+#include "pieces/Knight.h"
+#include "pieces/Pawn.h"
+
+
+#include <stdexcept>
+#include <iostream>
+
+bool Game::isInSetup() {
+    return isSetup;
+}
+
+bool Game::isGameRunning() {
+    return isRunning;
+}
+
+void Game::printScores() {
+    std::cout << "Final Score:\n" << std::endl;
+    std::cout << "White: " << whiteScore << std::endl;
+    std::cout << "Black: " << blackScore << std::endl;
+}
+
+
+std::unique_ptr<Player> Game::createPlayer(const PlayerType type, const Colour colour) {
+    if (type == PlayerType::HUMAN) {
+        return std::make_unique<HumanPlayer>(HumanPlayer{colour});
+    } else {
+        // TODO: handle the computer cases
+        throw std::invalid_argument("not implemented yet");
+    }
+}
+
+void Game::startGame(const PlayerType whiteType, const PlayerType blackType) {
+    if (isGameRunning())
+        throw std::invalid_argument("Cannot start game. A game is already active.");
+
+    if (isInSetup())
+        throw std::invalid_argument("Cannot start game. Finish setup first.");
+
+    if (!currentGame) {
+        currentGame = std::make_unique<GameState>();
+    }
+
+    whitePlayer = createPlayer(whiteType, WHITE);
+    blackPlayer = createPlayer(blackType, BLACK);
+
+    isRunning = true;
+    currentGame->getBoard().display();
+}
+
+void Game::resign() {
+    if (!isGameRunning())
+        throw std::invalid_argument("Cannot resign. No game is running.");
+
+    if (currentGame->getCurrentTurn() == WHITE) {
+        blackScore++;
+    } else {
+        whiteScore++;
+    }
+
+    currentGame.reset();
+    whitePlayer.reset();
+    blackPlayer.reset();
+
+    isRunning = false;
+}
+
+// move method for computers
+void Game::makeMove() {
+    if (!isGameRunning())
+        throw std::invalid_argument("Cannot make move. No game is running.");
+
+    Colour currentColour = currentGame->getCurrentTurn();
+    Player *player = currentColour == WHITE ? whitePlayer.get() : blackPlayer.get();
+
+    if (player->isHuman())  
+        throw std::invalid_argument("Human player needs input.");
+
+    Move move = player->getMove(*currentGame);
+
+    MoveValidator validator;
+    if (!validator.isLegalMove(*currentGame, move, currentColour))
+        throw std::invalid_argument("Cannot make illegal move.");
+    
+    currentGame->getBoard().movePiece(move);
+    currentGame->setCurrentTurn(currentColour == WHITE ? BLACK : WHITE);
+    currentGame->getBoard().display();
+}
+
+void Game::makeMove(const Move move) {
+    if (!isGameRunning())
+        throw std::invalid_argument("Cannot make move. No game is running.");
+
+    Colour currentColour = currentGame->getCurrentTurn();
+    Player *player = currentColour == WHITE ? whitePlayer.get() : blackPlayer.get();
+
+    if (!player->isHuman())  
+        throw std::invalid_argument("Computer player needs no input.");
+
+    MoveValidator validator;
+    if (!validator.isLegalMove(*currentGame, move, currentColour))
+        throw std::invalid_argument("Cannot make illegal move.");
+    
+    currentGame->getBoard().movePiece(move);
+    currentGame->setCurrentTurn(currentColour == WHITE ? BLACK : WHITE);
+    currentGame->getBoard().display();
+}
+
+
+void Game::startSetup() {
+    if (isGameRunning())
+        throw std::invalid_argument("Cannot setup while game is running.");
+
+    if (!currentGame) {
+        currentGame = std::make_unique<GameState>();
+    }
+    isSetup = true;
+}
+
+void Game::endSetup() {
+    if (!isInSetup())
+        throw std::invalid_argument("Not currently in setup mode, change to setup first.");
+
+    // exactly one king 
+    MoveValidator validator;
+    if (validator.numberOfKings(*currentGame, WHITE) != 1 || validator.numberOfKings(*currentGame, BLACK) != 1)
+        throw std::invalid_argument("The board must contain exactly one white king and exactly one black king.");
+
+    // isCheckState
+    if (validator.isCheckState(*currentGame, WHITE) || validator.isCheckState(*currentGame, BLACK))
+        throw std::invalid_argument("The kings cannot be in check.");
+
+    // no edge pawns
+    if (validator.arePawnsOnEdgeRows(*currentGame))
+        throw std::invalid_argument("Pawns cannot be on the first or last row of the board");
+
+    isSetup = false;
+}
+
+std::unique_ptr<Piece> Game::createPiece(const PieceType type, const Colour colour) {
+    switch (type) {
+        case KING:
+            return std::make_unique<King>(colour);
+        case QUEEN:
+            return std::make_unique<Queen>(colour);
+        case ROOK:
+            return std::make_unique<Rook>(colour);
+        case BISHOP:
+            return std::make_unique<Bishop>(colour);
+        case KNIGHT:
+            return std::make_unique<Knight>(colour);
+        case PAWN:
+            return std::make_unique<Pawn>(colour);
+        default:
+            throw std::invalid_argument("Invalid piece type");
+    }
+}
+
+void Game::setupPlace(const PieceType type, const Colour colour, const Coordinate coord) {
+    if (!isInSetup()) {
+        throw std::invalid_argument("Not currently in setup mode.");
+    }
+
+    Board& board = currentGame->getBoard();
+
+    board.setPiece(createPiece(type, colour), coord);
+    board.display();
+}
+
+void Game::setupRemove(const Coordinate coord) {
+    if (!isInSetup()) {
+        throw std::invalid_argument("Not currently in setup mode.");
+    }
+
+    Board& board = currentGame->getBoard();
+
+    if (!board.getPiece(coord)) {
+        return;
+    }
+
+    board.setPiece(nullptr, coord);
+    board.display();
+}
+
+void Game::setupTurn(const Colour colour) {
+    if (!isInSetup()) {
+        throw std::invalid_argument("Not currently in setup mode.");
+    }
+
+    currentGame->setCurrentTurn(colour);
+    std::cout << (colour == WHITE ? "White" : "Black") << " is next to go." << std::endl;
+}

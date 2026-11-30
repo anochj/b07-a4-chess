@@ -9,7 +9,8 @@
 
 class Game {
     bool isSetup = false;
-    
+    bool isRunning = false;
+
     std::unique_ptr<Player> whitePlayer;
     std::unique_ptr<Player> blackPlayer;
 
@@ -18,24 +19,28 @@ class Game {
 
     std::unique_ptr<GameState> currentGame;
 
+    std::unique_ptr<Player> createPlayer(const PlayerType type, const Colour colour);
+    std::unique_ptr<Piece> createPiece(const PieceType type, const Colour colour);
+
 public:
     void startGame(const PlayerType whiteType, const PlayerType blackType);
     GameState *getGame();
 
     // setup methods
     bool isInSetup();
-    void beginSetup(); // only when match isn't running
+    void startSetup(); // only when match isn't running
     void endSetup(); // checks valid positions
 
-    void setupPlace(PieceType type, Colour colour, Coordinate square);
-    void setupRemove(Coordinate square);
-    void setupTurn(Colour colour);
+    void setupPlace(const PieceType type, const Colour colour, const Coordinate coord);
+    void setupRemove(const Coordinate coord);
+    void setupTurn(const Colour colour);
 
     // moves
     void makeMove(); // for computers to make the move
-    void makeMove(Move move); // for player to make move
+    void makeMove(const Move move); // for player to make move
     void resign();
 
+    bool isGameRunning();
 
     // display methods
     void printScores();

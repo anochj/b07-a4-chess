@@ -13,6 +13,7 @@ class Piece {
 
 public:
     Piece(Colour colour, PieceType type) : colour{colour}, type{type} {};
+    virtual ~Piece() = default;
 
     // getters
     Colour getColour() const;

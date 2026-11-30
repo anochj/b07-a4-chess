@@ -219,6 +219,31 @@ Coordinate MoveValidator :: findKing (const GameState& game, Colour colour) cons
     return {8,8};
 }
 
+int MoveValidator :: numberOfKings(const GameState& game, Colour colour) const {
+    int count = 0;
+
+    for (int i = 0; i < 8; i++)
+    {
+        for (int j = 0; j < 8; j++) {
+            Piece* chosen_piece = game.getBoard().getPiece({i,j});
+
+            if (chosen_piece == nullptr){
+                continue;
+            }
+
+            if (chosen_piece ->getColour() != colour){
+                continue;
+            }
+
+            if (chosen_piece ->getType() == KING){
+                count++;
+            }
+        }
+    }
+
+    return count;
+}
+
 bool MoveValidator :: isAttacked (const GameState& game, Coordinate kingPiece, Colour otherColour) const{
     for (int i = 0; i < 8; i++){
         for (int j = 0; j < 8; j++){
@@ -531,3 +556,19 @@ std::vector <Move> MoveValidator :: getAllLegalMoves(GameState &game, Colour col
     }
     return allLegalMoves;
 }
+
+bool MoveValidator :: arePawnsOnEdgeRows(GameState &game) const {
+    for (int i = 0; i < 8; i++) {
+        Piece* top_piece = game.getBoard().getPiece({i,0});
+        Piece* bottom_piece = game.getBoard().getPiece({i,7});
+
+        if (top_piece != nullptr && top_piece ->getType() == PAWN){
+            return true;
+        }
+        if (bottom_piece != nullptr && bottom_piece ->getType() == PAWN){
+            return true;
+        }
+    }
+
+    return false;
+};
