@@ -9,7 +9,6 @@
 
 class CommandHandler {
     Game& game;
-    bool running = true;
 
     Coordinate chessToCoordinate(const std::string &chess); // converts something like e4 into x = 4, y = 3
 
@@ -20,6 +19,8 @@ class CommandHandler {
 
     void handleMove(const std::vector<std::string> args);
     void handleGame(const std::vector<std::string> args);
+    void handleResignation();
+    void handleSetup(const std::string &command, const std::vector<std::string> args);
 
 public:
     explicit CommandHandler(Game& game);

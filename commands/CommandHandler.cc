@@ -4,6 +4,7 @@
 #include <stdexcept>
 #include <optional>
 #include <vector>
+#include <cctype>
 
 #include "commands/CommandHandler.h"
 #include "core/Types.h"
@@ -12,11 +13,9 @@
 
 CommandHandler::CommandHandler(Game &game) : game{game} {};
 
-void CommandHandler::run(){
-    running = true;
-
+void CommandHandler::run() {
     std::string line;
-    while (running && std::getline(std::cin, line)) {
+    while (std::getline(std::cin, line)) {
         execute(line);
     }
     game.printScores();
@@ -105,12 +104,27 @@ void CommandHandler::execute(const std::string &command) {
         std::string cmd = args.front();
         args.erase(args.begin());
 
+        if (game.isInSetup()) {
+            handleSetup(cmd, args);
+            return;
+        }
+
         // handle creating a new game
         if (cmd == "game")
             handleGame(args);
         else if (cmd == "move")
             handleMove(args);
-        else 
+        else if (cmd == "resign") {
+            if (!args.empty())
+                throw std::invalid_argument("Expected no arguments.");
+            handleResignation();
+        } else if (cmd == "setup") {
+            if (!args.empty())
+                throw std::invalid_argument("Expected no arguments.");
+            game.beginSetup();
+            return;
+        }
+        else
             throw std::invalid_argument("Unknown command: " + cmd);
 
     } catch (const std::invalid_argument& error) {
@@ -159,4 +173,50 @@ void CommandHandler::handleMove(std::vector<std::string> args) {
     };
 
     game.makeMove(move);
+}
+
+void CommandHandler::handleResignation() {
+    game.resign();
+}
+
+void CommandHandler::handleSetup(
+    const std::string &command, 
+    const std::vector<std::string> args
+) {
+    if (command == "+") {
+        if (args.size() != 2 || args[0].size() != 1)
+            throw std::invalid_argument("Incorrect amount of arguments. Expected 2.");
+
+        char pieceSymbol = args[0][0];
+        PieceType type = parsePieceType(pieceSymbol);
+        Coordinate coords = chessToCoordinate(args[1]);
+        Colour currColour = std::isupper(pieceSymbol) ? WHITE : BLACK;
+
+        game.setupPlace(type, currColour, coords);
+    } else if (command == "-") {
+        if (args.size() != 1)
+            throw std::invalid_argument("Incorrect amount of arguments. Expected 1.");
+
+        Coordinate coords = chessToCoordinate(args[0]);
+        game.setupRemove(coords);
+    } else if (command == "=") {
+        if (args.size() != 1)
+            throw std::invalid_argument("Incorrect amount of arguments. Expected 1.");
+
+        // TODO: make it case insensative
+        if (args[0] == "white") {
+            game.setupTurn(WHITE);
+        } else if (args[0] == "black") {
+            game.setupTurn(BLACK);
+        } else {
+            throw std::invalid_argument("Expected black or white.");
+        }
+    } else if (command == "done") {
+        if (args.size() != 0)
+            throw std::invalid_argument("Incorrect amount of arguments. Expected none.");
+
+        game.endSetup();
+    } else {
+        throw std::invalid_argument("Unknown setup command: " + command);
+    }
 }
