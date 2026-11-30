@@ -1,6 +1,6 @@
 #pragma once
 
-enum class Colour {
+enum Colour {
     WHITE,
     BLACK
 };
@@ -13,7 +13,7 @@ enum class PlayerType {
     COMPUTER4,
 };
 
-enum class PieceType {
+enum PieceType {
     KING, 
     QUEEN,
     ROOK,
