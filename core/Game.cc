@@ -40,19 +40,15 @@ void Game::printBoard() {
 std::unique_ptr<Player> Game::createPlayer(const PlayerType type, const Colour colour) {
     if (type == PlayerType::HUMAN) {
         return std::make_unique<HumanPlayer>(colour);
-    } else {
-        // TODO: handle the computer cases
-        if(type == PlayerType::COMPUTER1)
-            return std::make_unique<ComputerPlayer>(colour, 1);
-        else if(type== PlayerType::COMPUTER2)
-            return std::make_unique<ComputerPlayer>(colour, 2);
-        else if(type== PlayerType::COMPUTER3)
-            return std::make_unique<ComputerPlayer>(colour, 3);
-        else{
-            throw std::invalid_argument("Computer level not done with implementatoin");
-            //Need to do computer level 4 later
-        }
-    }   
+    } else if(type == PlayerType::COMPUTER1)
+        return std::make_unique<ComputerPlayer>(colour, 1);
+    else if(type== PlayerType::COMPUTER2)
+        return std::make_unique<ComputerPlayer>(colour, 2);
+    else if(type== PlayerType::COMPUTER3)
+        return std::make_unique<ComputerPlayer>(colour, 3);
+    else{
+        throw std::invalid_argument("Computer level not done with implementatoin");
+    }
 }
 
 void Game::startGame(const PlayerType whiteType, const PlayerType blackType) {

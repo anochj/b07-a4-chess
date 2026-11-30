@@ -21,21 +21,6 @@ void CommandHandler::run() {
     game.printScores();
 };
 
-Coordinate CommandHandler::chessToCoordinate(const std::string& chess) {
-    if (chess.size() != 2)
-        throw std::invalid_argument("Chess notation requires only 2 characters");
-
-    int hor = chess[0] - 'a'; // should make it start at 0
-    int vert = chess[1] - '1';
-
-    if (0 > hor || hor >= 8) 
-        throw std::invalid_argument("Out of range. Only letters from a to h are allowed.");
-    if (0 > vert || vert >= 8) 
-        throw std::invalid_argument("Out of range. Only ints from 1 to 8 are allowed.");
-
-    return Coordinate{hor, vert};
-}
-
 PlayerType CommandHandler::parsePlayerType(const std::string& in) {
     if (in == "human") {
         return PlayerType::HUMAN;
@@ -169,8 +154,8 @@ void CommandHandler::handleMove(const std::vector<std::string>& args) {
     }
 
     Move move = Move{
-        chessToCoordinate(from),
-        chessToCoordinate(to),
+        Coordinate(from),
+        Coordinate(to),
         promotion,
     };
 
@@ -191,7 +176,7 @@ void CommandHandler::handleSetup(
 
         char pieceSymbol = args[0][0];
         PieceType type = parsePieceType(pieceSymbol);
-        Coordinate coords = chessToCoordinate(args[1]);
+        Coordinate coords = Coordinate{args[1]};
         Colour currColour = std::isupper(pieceSymbol) ? WHITE : BLACK;
 
         game.setupPlace(type, currColour, coords);
@@ -199,7 +184,7 @@ void CommandHandler::handleSetup(
         if (args.size() != 1)
             throw std::invalid_argument("Incorrect amount of arguments. Expected 1.");
 
-        Coordinate coords = chessToCoordinate(args[0]);
+        Coordinate coords = Coordinate{args[0]};
         game.setupRemove(coords);
     } else if (command == "=") {
         if (args.size() != 1)

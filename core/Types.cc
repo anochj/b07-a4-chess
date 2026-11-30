@@ -1,7 +1,6 @@
 #include "Types.h"
 #include <stdexcept>
 
-// TODO: use this across other methods
 Coordinate::Coordinate(const std::string& chess) {
     if (chess.size() != 2)
         throw std::invalid_argument("Chess notation requires only 2 characters");

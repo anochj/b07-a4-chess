@@ -10,8 +10,6 @@
 class CommandHandler {
     Game& game;
 
-    Coordinate chessToCoordinate(const std::string &chess); // converts something like e4 into x = 4, y = 3
-
     std::vector<std::string> splitIntoWords(const std::string &command);
 
     PlayerType parsePlayerType(const std::string &in);
