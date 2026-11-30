@@ -20,14 +20,48 @@
         board[move.end.x][move.end.y] = std::move(board[move.start.x][move.start.y]);
     }
 
-    std::unique_ptr<Piece> Board :: doMove(const Move& move){
+    std::unique_ptr<Piece> Board :: doMove(const Move& move, std::unique_ptr<Piece>& promotedPawn, bool enPassant){
+        if (enPassant){
+           std::unique_ptr<Piece> captured = std::move(board[move.end.x][move.start.y]);
+            movePiece(move);
+            return captured; 
+        }
+
         std::unique_ptr<Piece> captured = std::move(board[move.end.x][move.end.y]);
         movePiece(move);
+
+        if (move.promotion.has_value()){
+            Colour colour = board [move.end.x][move.end.y]->getColour();
+            promotedPawn = std::move(board[move.end.x][move.end.y]);
+
+            if (move.promotion.value() == QUEEN){
+                setPiece(std::make_unique<Queen>(colour), {move.end.x, move.end.y});
+            } else if (move.promotion.value() == BISHOP){
+                setPiece(std::make_unique<Bishop>(colour), {move.end.x, move.end.y});
+            } else if (move.promotion.value() == KNIGHT){
+                setPiece(std::make_unique<Knight>(colour), {move.end.x, move.end.y});
+            } else if (move.promotion.value() == ROOK){
+                setPiece(std::make_unique<Rook>(colour), {move.end.x, move.end.y});
+            }
+        
+        }
+        
         return captured;
     }
 
-    void Board :: undoMove(const Move& move, std::unique_ptr<Piece> captured){
+    void Board :: undoMove(const Move& move, std::unique_ptr<Piece> captured, std::unique_ptr<Piece>& promotedPawn, bool enPassant){
+        if (enPassant){
+            movePiece({move.end, move.start});
+            setPiece(std::move(captured), {move.end.x, move.start.y});
+            return;
+        }
+
         movePiece({move.end, move.start});
+
+        if (move.promotion.has_value()){
+            setPiece(std::move(promotedPawn), move.start);
+        }
+
         setPiece(std::move(captured), move.end);
     }
 

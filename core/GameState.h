@@ -26,6 +26,7 @@ public:
 
     std::optional<Coordinate> getEnPassantTarget() const;
     void setEnPassantTarget(std::optional<Coordinate> target);
+    void updateEnPassantTarget(const Move& move, const Board& board);
 
     bool getCanBlackQueenSideCastle() const;
     bool getCanBlackKingSideCastle() const;

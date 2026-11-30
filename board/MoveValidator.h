@@ -15,6 +15,7 @@ public:
     bool checkKnightMovement(const Move& move) const;
     bool checkPawnMovement(const Move& move, const GameState& game, Colour currentTurn) const;
     bool checkPawnAttack(const Move& move, Colour currentTurn) const;
+    bool checkEnPassant(const Move& move, GameState& game, Colour colour) const;
 
     Coordinate findKing (const GameState& game, Colour colour) const;
     bool isAttacked (const GameState& game, Coordinate kingPiece, Colour otherColour) const;

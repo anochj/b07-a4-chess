@@ -20,8 +20,33 @@ void GameState :: setCurrentTurn(Colour currTurn){
     currentTurn = currTurn;
 }
 
+std::optional<Coordinate> GameState::getEnPassantTarget() const{
+    return enPassantTarget;
+}
+
 void GameState :: setEnPassantTarget(std::optional<Coordinate> target){
     enPassantTarget = target;
+}
+
+void GameState :: updateEnPassantTarget(const Move& move, const Board& board){
+    Piece* start_piece = board.getPiece(move.start);
+
+    if (start_piece == nullptr){
+        setEnPassantTarget(std::nullopt);
+        return;
+    }
+
+    if (start_piece ->getType() == PAWN && (start_piece ->getColour() == WHITE && move.start.y == 1 && move.end.y == 3)){
+        setEnPassantTarget(Coordinate{move.start.x, 2});
+        return;
+    }
+
+    if (start_piece ->getType() == PAWN && (start_piece ->getColour() == BLACK && move.start.y == 6 && move.end.y == 4)){
+        setEnPassantTarget(Coordinate{move.start.x, 5});
+        return;
+    }
+
+    setEnPassantTarget(std::nullopt);
 }
 
 bool GameState :: getCanBlackQueenSideCastle() const{

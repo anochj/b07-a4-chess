@@ -16,8 +16,8 @@ public:
     void setPiece(std::unique_ptr<Piece> piece, Coordinate coord);
     void movePiece(const Move &move);
 
-    std::unique_ptr<Piece> doMove(const Move& move);
-    void undoMove(const Move& move, std::unique_ptr<Piece> captured);
+    std::unique_ptr<Piece> doMove(const Move& move, std::unique_ptr<Piece>& promotedPawn, bool enPassant);
+    void undoMove(const Move& move, std::unique_ptr<Piece> captured, std::unique_ptr<Piece>& promotedPawn, bool enPassant);
 
     void moveRookForCastle(const Move& move);
 

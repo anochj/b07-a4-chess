@@ -195,6 +195,43 @@ bool MoveValidator::checkPawnAttack(const Move& move, Colour currentTurn) const 
     return false;
 }
 
+bool  MoveValidator::checkEnPassant(const Move& move, GameState& game, Colour colour) const{
+    
+    if (!(game.getEnPassantTarget().has_value())){
+        return false;
+    }
+
+    Coordinate enPassantTarget = game.getEnPassantTarget().value();
+
+    if (game.getBoard().getPiece(enPassantTarget) != nullptr){
+        return false;
+    }
+
+    if (enPassantTarget.x != move.end.x || enPassantTarget.y != move.end.y){
+        return false;
+    }
+
+    if (!checkPawnAttack(move, colour)){
+        return false;
+    }
+
+    Piece *capturingPiece = game.getBoard().getPiece({move.end.x, move.start.y});
+
+    if (capturingPiece == nullptr){
+        return false;
+    }
+
+    if (capturingPiece ->getColour() == colour){
+        return false;
+    }
+
+    if (capturingPiece ->getType() != PAWN){
+        return false;
+    }
+
+    return true;
+}
+
 
 Coordinate MoveValidator :: findKing (const GameState& game, Colour colour) const{
     for (int i = 0; i < 8; i++){
@@ -394,9 +431,10 @@ bool MoveValidator :: kingCanCastle(const Move& move, GameState& game) const{
 
         Coordinate destination = {i, row};
         Move temporaryMove = {move.start, destination};
-        std::unique_ptr<Piece> captured = game.getBoard().doMove(temporaryMove);
+        std::unique_ptr<Piece> promotedPawn = nullptr;
+        std::unique_ptr<Piece> captured = game.getBoard().doMove(temporaryMove, promotedPawn, false);
         inCheck = isCheckState(game, colour);
-        game.getBoard().undoMove(temporaryMove, std::move(captured));
+        game.getBoard().undoMove(temporaryMove, std::move(captured), promotedPawn, false);
 
         if (i == move.end.x){
             break;
@@ -499,6 +537,26 @@ bool MoveValidator :: isLegalMove(GameState& game, const Move& move, const Colou
         return false;
     }
 
+    if (move.promotion.has_value()){
+        if (start_type != PAWN){
+            return false;
+        }
+
+        if (move.promotion.value() != QUEEN && move.promotion.value() != ROOK && move.promotion.value() != KNIGHT && move.promotion.value() != BISHOP){
+            return false;
+        }
+
+        if (currentTurn == WHITE && move.end.y != 7 || currentTurn == BLACK && move.end.y != 0){
+            return false;
+        }
+    } else {
+        if (start_type == PAWN && currentTurn == WHITE && move.end.y == 7 || start_type == PAWN && currentTurn == BLACK && move.end.y == 0){
+            return false;
+        }
+    }
+
+    bool enPassant = false;
+
     if (start_type == KING){
         if (move.start.x == 4 && (move.end.x == 2 || move.end.x == 6) && move.start.y == move.end.y){
             if (!canCastle(move, game)){
@@ -527,14 +585,19 @@ bool MoveValidator :: isLegalMove(GameState& game, const Move& move, const Colou
             return false;
         }
     } else if (start_type == PAWN){
-        if (!checkPawnMovement(move, game, currentTurn)){
-            return false;
+        if (!checkPawnMovement(move, game, currentTurn)) {
+            if (!checkEnPassant(move, game, currentTurn)){
+                return false;
+            } else {
+                enPassant = true;
+            }
         }
     }
 
-    std::unique_ptr<Piece> captured = game.getBoard().doMove(move);
+    std::unique_ptr<Piece> promotedPawn = nullptr;
+    std::unique_ptr<Piece> captured = game.getBoard().doMove(move, promotedPawn, enPassant);
     bool inCheck = isCheckState(game, currentTurn);
-    game.getBoard().undoMove(move, std::move(captured));
+    game.getBoard().undoMove(move, std::move(captured), promotedPawn, enPassant);
     return !(inCheck);
 }
 
@@ -545,11 +608,41 @@ std::vector <Move> MoveValidator :: getAllLegalMoves(GameState &game, Colour col
         for (int j = 0; j < 8; j++){
             for (int k = 0; k < 8; k++){
                 for (int m = 0; m < 8; m++){
-                    Move move = {{i, j}, {k, m}};
-                    if (isLegalMove(game, move, colour)){
-                        allLegalMoves.push_back(move);
+                    Piece* start_object = game.getBoard().getPiece({i, j});
+                    if (start_object == nullptr || start_object->getColour() != colour){
+                        continue;
                     }
 
+                    if (start_object->getType() == PAWN && (start_object->getColour() == WHITE && m == 7 || start_object->getColour() == BLACK && m == 0)){
+                        
+                        Move promoteQueen = {{i, j}, {k, m}, QUEEN};
+                        if (isLegalMove(game, promoteQueen, colour)){
+                            allLegalMoves.push_back(promoteQueen);
+                        }
+
+                        Move promoteRook = {{i, j}, {k, m}, ROOK};
+                        if (isLegalMove(game, promoteRook, colour)){
+                            allLegalMoves.push_back(promoteRook);
+                        }
+
+                        Move promoteBishop = {{i, j}, {k, m}, BISHOP};
+                        if (isLegalMove(game, promoteBishop, colour)){
+                            allLegalMoves.push_back(promoteBishop);
+                        }
+
+                        Move promoteKnight = {{i, j}, {k, m}, KNIGHT};
+                        if (isLegalMove(game, promoteKnight, colour)){
+                            allLegalMoves.push_back(promoteKnight);
+                        }
+
+
+
+                    } else {
+                        Move move = {{i, j}, {k, m}};
+                        if (isLegalMove(game, move, colour)){
+                            allLegalMoves.push_back(move);
+                        }
+                    }
                 }
             }
         }
