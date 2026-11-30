@@ -10,14 +10,16 @@ class GameState;
 class Piece {
     Colour colour;
     PieceType type;
+    int value; //for the Computer levels
 
 public:
-    Piece(Colour colour, PieceType type) : colour{colour}, type{type} {};
+    Piece(Colour colour, PieceType type, int value) : colour{colour}, type{type},  value{value} {};
     virtual ~Piece() = default;
 
     // getters
     Colour getColour() const;
     PieceType getType() const;
+    int getValue() const;
 
     virtual bool isValidMovement(const Move& move, const GameState& game) const = 0;
 };

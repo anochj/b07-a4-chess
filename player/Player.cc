@@ -10,7 +10,7 @@ Colour Player::getColour() const{
 
 #include <stdexcept>
 
-Move Player::getMove(const GameState&) {
+Move Player::getMove(GameState& state) {
     throw std::invalid_argument("This player can't make a move by themselves.");
 }
 //getMove should be implemented in Humanplayer and the other computer players
