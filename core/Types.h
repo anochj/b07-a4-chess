@@ -5,6 +5,14 @@ enum Colour {
     BLACK
 };
 
+enum PlayerType {
+    HUMAN,
+    COMPUTER1,
+    COMPUTER2,
+    COMPUTER3,
+    COMPUTER4,
+};
+
 enum PieceType {
     KING, 
     QUEEN,
