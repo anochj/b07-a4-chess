@@ -2,24 +2,22 @@
 
 #include "core/GameState.h"
 #include "player/Player.h"
+#include "core/Types.h"
 
 #include <memory>
-#include <map>
 #include <string>
 
 class Game {
-    std::map<std::string, std::unique_ptr<Player>> players;
+    std::unique_ptr<Player> whitePlayer;
+    std::unique_ptr<Player> blackPlayer;
+
+    float whiteScore = 0.0;
+    float blackScore = 0.0;
+
     std::unique_ptr<GameState> currentGame;
 
 public:
-    void startGame();
-
-    // player methods
-    void newPlayer(std::string, Player &player);
-    void removePlayer(std::string);
-
-    // game methods
-    void newGame();
+    void startGame(const PlayerType whiteType, const PlayerType blackType);
 
     // display methods
     void printScores();
