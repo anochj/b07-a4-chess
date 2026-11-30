@@ -1,4 +1,6 @@
 #include "MoveValidator.h"
+#include "core/GameState.h"
+#include "pieces/Piece.h"
 
 bool MoveValidator :: isPathClear(const Move& move, const GameState& game, std:: string description) const{
     if (description == "diagnal") {
@@ -73,115 +75,7 @@ bool MoveValidator :: isPathClear(const Move& move, const GameState& game, std::
     }
     return true;
 }
-
-bool MoveValidator :: checkKingMovement(const Move& move) const {
-    if (move.end.x == move.start.x && move.end.y == move.start.y + 1){
-            return true;
-        } 
-        if (move.end.x == move.start.x && move.end.y == move.start.y - 1){
-            return true;
-        }
-        
-        if (move.end.x == move.start.x + 1 && move.end.y == move.start.y){
-            return true;
-        }
-
-        if (move.end.x == move.start.x - 1 && move.end.y == move.start.y){
-            return true;
-        }
-
-        if (move.end.x == move.start.x + 1 && move.end.y == move.start.y + 1){
-            return true;
-        }
-
-        if (move.end.x == move.start.x + 1 && move.end.y == move.start.y - 1){
-            return true;
-        }
-
-        if (move.end.x == move.start.x - 1 && move.end.y == move.start.y + 1){
-            return true;
-        }
-
-        if (move.end.x == move.start.x - 1 && move.end.y == move.start.y - 1){
-            return true;
-        }
-        return false;
-}
-
-bool MoveValidator :: checkQueenMovement(const Move& move, const GameState& game) const{
-    if (move.end.x == move.start.x){
-        return (move.end.y != move.start.y) && isPathClear(move, game, "vertical");
-    } else if (move.end.y == move.start.y){
-        return (move.end.x != move.start.x) && isPathClear(move, game, "horizontal");
-    } else if ((move.end.y - move.start.y) == (move.end.x - move.start.x) || (move.end.y - move.start.y) == -(move.end.x - move.start.x)) {
-        return (move.end.y != move.start.y) && isPathClear(move, game, "diagnal");
-    }
-    return false;
-}
-
-bool MoveValidator :: checkRookMovement(const Move& move, const GameState& game) const{
-    if (move.end.x == move.start.x){
-        return (move.end.y != move.start.y) && isPathClear(move, game, "vertical");
-    } else if (move.end.y == move.start.y){
-        return (move.end.x != move.start.x) && isPathClear(move, game, "horizontal");
-    }
-    return false;
-}
-bool MoveValidator :: checkBishopMovement(const Move& move, const GameState& game) const{
-    if ((move.end.y - move.start.y) == (move.end.x - move.start.x) || (move.end.y - move.start.y) == -(move.end.x - move.start.x)) {
-        return (move.end.x != move.start.x) && isPathClear(move, game, "diagnal");
-    }
-    return false;
-}
-bool MoveValidator :: checkKnightMovement(const Move& move) const{
-    if ((move.end.y - move.start.y == 2) && (move.end.x - move.start.x == 1)) {
-        return true;
-    } if ((move.end.y - move.start.y == 2) && (move.end.x - move.start.x == -1)) {
-        return true;
-    } else if ((move.end.y - move.start.y == 1) && (move.end.x - move.start.x == 2)) {
-        return true;
-    } else if ((move.end.y - move.start.y == 1) && (move.end.x - move.start.x == -2)) {
-        return true;
-    } else if ((move.end.y - move.start.y == -1) && (move.end.x - move.start.x == -2)) {
-        return true;
-    } else if ((move.end.y - move.start.y == -1) && (move.end.x - move.start.x == 2)) {
-        return true;
-    } else if ((move.end.y - move.start.y == -2) && (move.end.x - move.start.x == -1)) {
-        return true;
-    }else if ((move.end.y - move.start.y == -2) && (move.end.x - move.start.x == 1)) {
-        return true;
-    } 
-    return false;
-}
-bool MoveValidator::checkPawnMovement(const Move& move, const GameState& game, Colour currentTurn) const{
-     Piece* end_object = game.getBoard().getPiece(move.end);
-     if (currentTurn == WHITE && move.end.x == move.start.x && move.end.y == move.start.y + 1 && end_object == nullptr){
-        return true;
-    }
-
-    if (currentTurn == BLACK && move.end.x == move.start.x && move.end.y == move.start.y - 1 && end_object == nullptr){
-        return true;
-    }
-
-    if (currentTurn == WHITE && (move.end.x == move.start.x - 1 || move.end.x == move.start.x + 1)  && move.end.y == move.start.y + 1 && end_object != nullptr && end_object->getColour() == BLACK){
-        return true;
-    }
-
-    if (currentTurn == BLACK && (move.end.x == move.start.x - 1 || move.end.x == move.start.x + 1)  && move.end.y == move.start.y - 1 && end_object != nullptr && end_object->getColour() == WHITE){
-        return true;
-    }
-
-    if (currentTurn == WHITE && move.start.y == 1 && move.end.x == move.start.x && move.end.y == move.start.y + 2 && game.getBoard().getPiece({move.start.x, move.start.y + 1}) == nullptr && end_object == nullptr){
-        return true;
-    }
-
-    if (currentTurn == BLACK && move.start.y == 6 && move.end.x == move.start.x && move.end.y == move.start.y - 2 && game.getBoard().getPiece({move.start.x, move.start.y - 1}) == nullptr && end_object == nullptr){
-        return true;
-    }
-
-    return false;
-}
-
+  
 bool MoveValidator::checkPawnAttack(const Move& move, Colour currentTurn) const {
 
     if (currentTurn == WHITE && move.end.y == move.start.y + 1 && (move.end.x == move.start.x + 1 || move.end.x == move.start.x - 1)) {
@@ -297,30 +191,48 @@ bool MoveValidator :: isAttacked (const GameState& game, Coordinate kingPiece, C
             PieceType type = chosen_piece->getType();
             Move move = {{i, j}, kingPiece};
 
-            if (type == KING){
-                if (checkKingMovement(move)){
+            if (type == PAWN) {
+                if (checkPawnAttack(move, otherColour)) {
                     return true;
                 }
-            } else if (type == QUEEN){
-                if (checkQueenMovement(move, game)){
-                    return true;
+            } else {
+                if (!chosen_piece->isValidMovement(move, game)) {
+                    continue;
                 }
-            } else if (type == ROOK){
-                if (checkRookMovement(move, game)){
-                    return true;
+
+                if (type == BISHOP){
+                    if (!isPathClear(move, game, "diagnal")){
+                        continue;
+                    }
+
+                } else if (type == ROOK){
+                    if (move.end.x == move.start.x){
+                        if (!isPathClear(move, game, "vertical")){
+                            continue;
+                        }
+                    } else if (move.end.y == move.start.y){
+                        if (!isPathClear(move, game, "horizontal")){
+                            continue;
+                        }
+                    }
+
+                } else if (type == QUEEN){
+                    if (move.end.x == move.start.x){
+                        if (!isPathClear(move, game, "vertical")){
+                            continue;
+                        }
+                    } else if (move.end.y == move.start.y){
+                        if (!isPathClear(move, game, "horizontal")){
+                            continue;
+                        }
+                    } else {
+                        if (!isPathClear(move, game, "diagnal")){
+                            continue;
+                        }
+                    }    
                 }
-            } else if (type == BISHOP){
-                if (checkBishopMovement(move, game)){
-                    return true;
-                }
-            } else if (type == KNIGHT){
-                if (checkKnightMovement(move)){
-                    return true;
-                }
-            } else if (type == PAWN){
-                if (checkPawnAttack(move, otherColour)){
-                    return true;
-                }
+
+                return true;
             }
             
         }
@@ -557,41 +469,48 @@ bool MoveValidator :: isLegalMove(GameState& game, const Move& move, const Colou
 
     bool enPassant = false;
 
-    if (start_type == KING){
-        if (move.start.x == 4 && (move.end.x == 2 || move.end.x == 6) && move.start.y == move.end.y){
-            if (!canCastle(move, game)){
-                return false;
-            }
-        } else {
-            if (!checkKingMovement(move)){
-            return false;
-            }
-        }
-
-    } else if (start_type == QUEEN){
-        if (!checkQueenMovement(move, game)){
-            return false;
-        }
-    } else if (start_type == ROOK){
-        if (!checkRookMovement(move, game)){
-            return false;
-        }
-    } else if (start_type == BISHOP){
-        if (!checkBishopMovement(move, game)){
-            return false;
-        }
-    } else if (start_type == KNIGHT){
-        if (!checkKnightMovement(move)){
-            return false;
-        }
-    } else if (start_type == PAWN){
-        if (!checkPawnMovement(move, game, currentTurn)) {
+    if (start_type == PAWN){
+        if (!start_object->isValidMovement(move, game)) {
             if (!checkEnPassant(move, game, currentTurn)){
                 return false;
             } else {
                 enPassant = true;
             }
         }
+    } else if (!start_object ->isValidMovement(move, game)){
+        return false;
+    }
+
+    if (start_type == BISHOP){
+        if (!isPathClear(move, game, "diagnal")){
+            return false;
+        }
+
+    } else if (start_type == ROOK){
+        if (move.end.x == move.start.x){
+            if (!isPathClear(move, game, "vertical")){
+                return false;
+            }
+        } else if (move.end.y == move.start.y){
+            if (!isPathClear(move, game, "horizontal")){
+                return false;
+            }
+        }
+
+    } else if (start_type == QUEEN){
+        if (move.end.x == move.start.x){
+            if (!isPathClear(move, game, "vertical")){
+                return false;
+            }
+        } else if (move.end.y == move.start.y){
+            if (!isPathClear(move, game, "horizontal")){
+                return false;
+            }
+        } else if ((move.end.y - move.start.y) == (move.end.x - move.start.x) || (move.end.y - move.start.y) == -(move.end.x - move.start.x)) {
+            if (!isPathClear(move, game, "diagnal")){
+                return false;
+            }
+        }    
     }
 
     std::unique_ptr<Piece> promotedPawn = nullptr;

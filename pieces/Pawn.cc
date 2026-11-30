@@ -1,0 +1,34 @@
+#include "Pawn.h"
+#include "core/GameState.h"
+
+bool Pawn::isValidMovement(const Move& move, const GameState& game) const {
+    
+    Colour currentTurn = getColour();
+
+    Piece* end_object = game.getBoard().getPiece(move.end);
+     if (currentTurn == WHITE && move.end.x == move.start.x && move.end.y == move.start.y + 1 && end_object == nullptr){
+        return true;
+    }
+
+    if (currentTurn == BLACK && move.end.x == move.start.x && move.end.y == move.start.y - 1 && end_object == nullptr){
+        return true;
+    }
+
+    if (currentTurn == WHITE && (move.end.x == move.start.x - 1 || move.end.x == move.start.x + 1)  && move.end.y == move.start.y + 1 && end_object != nullptr && end_object->getColour() == BLACK){
+        return true;
+    }
+
+    if (currentTurn == BLACK && (move.end.x == move.start.x - 1 || move.end.x == move.start.x + 1)  && move.end.y == move.start.y - 1 && end_object != nullptr && end_object->getColour() == WHITE){
+        return true;
+    }
+
+    if (currentTurn == WHITE && move.start.y == 1 && move.end.x == move.start.x && move.end.y == move.start.y + 2 && game.getBoard().getPiece({move.start.x, move.start.y + 1}) == nullptr && end_object == nullptr){
+        return true;
+    }
+
+    if (currentTurn == BLACK && move.start.y == 6 && move.end.x == move.start.x && move.end.y == move.start.y - 2 && game.getBoard().getPiece({move.start.x, move.start.y - 1}) == nullptr && end_object == nullptr){
+        return true;
+    }
+
+    return false;
+}

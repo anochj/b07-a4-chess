@@ -18,4 +18,6 @@ public:
     // getters
     Colour getColour() const;
     PieceType getType() const;
+
+    virtual bool isValidMovement(const Move& move, const GameState& game) const = 0;
 };
