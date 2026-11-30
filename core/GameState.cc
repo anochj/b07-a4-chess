@@ -8,6 +8,10 @@ Colour GameState :: getCurrentTurn() const{
     return currentTurn;
 }
 
+Board& GameState::getBoard() {
+    return board;
+}
+
 const Board& GameState::getBoard() const {
     return board;
 }

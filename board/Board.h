@@ -14,7 +14,10 @@ public:
     // piece methods
     Piece *getPiece(Coordinate coord) const;
     void setPiece(std::unique_ptr<Piece> piece, Coordinate coord);
-    void movePiece(Move &move);
+    void movePiece(const Move &move);
+
+    std::unique_ptr<Piece> doMove(const Move& move);
+    void undoMove(const Move& move, std::unique_ptr<Piece> captured);
 
     // board methods
     void clearBoard(); // empties all the pieces on the board

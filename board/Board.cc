@@ -1,5 +1,11 @@
     #include "Board.h"
     #include <iostream>
+    #include "pieces/Pawn.h"
+    #include "pieces/Rook.h"
+    #include "pieces/Knight.h"
+    #include "pieces/Bishop.h"
+    #include "pieces/Queen.h"
+    #include "pieces/King.h"
 
     Board::Board() {     
     }
@@ -10,8 +16,19 @@
     void Board :: setPiece(std::unique_ptr<Piece> piece, Coordinate coord){
         board[coord.x][coord.y] = std::move(piece);
     }
-    void Board :: movePiece(Move &move){
+    void Board :: movePiece(const Move &move){
         board[move.end.x][move.end.y] = std::move(board[move.start.x][move.start.y]);
+    }
+
+    std::unique_ptr<Piece> Board :: doMove(const Move& move){
+        std::unique_ptr<Piece> captured = std::move(board[move.end.x][move.end.y]);
+        movePiece(move);
+        return captured;
+    }
+
+    void Board :: undoMove(const Move& move, std::unique_ptr<Piece> captured){
+        movePiece({move.end, move.start});
+        setPiece(std::move(captured), move.end);
     }
 
     void Board :: clearBoard(){
@@ -25,29 +42,29 @@
 
     void Board :: setUpBoard(){
         for (int i = 0; i < 8; i++){
-            setPiece(std::make_unique<Piece>(WHITE, PAWN), {i, 1});
-            setPiece(std::make_unique<Piece>(BLACK, PAWN), {i, 6});
+            setPiece(std::make_unique<Pawn>(WHITE), {i, 1});
+            setPiece(std::make_unique<Pawn>(BLACK), {i, 6});
         }
 
-        setPiece(std::make_unique<Piece>(WHITE, ROOK), {0, 0});
-        setPiece(std::make_unique<Piece>(BLACK, ROOK), {0, 7});
-        setPiece(std::make_unique<Piece>(WHITE, ROOK), {7, 0});
-        setPiece(std::make_unique<Piece>(BLACK, ROOK), {7, 7});
+        setPiece(std::make_unique<Rook>(WHITE), {0, 0});
+        setPiece(std::make_unique<Rook>(BLACK), {0, 7});
+        setPiece(std::make_unique<Rook>(WHITE), {7, 0});
+        setPiece(std::make_unique<Rook>(BLACK), {7, 7});
 
-        setPiece(std::make_unique<Piece>(WHITE, KNIGHT), {1, 0});
-        setPiece(std::make_unique<Piece>(BLACK, KNIGHT), {1, 7});
-        setPiece(std::make_unique<Piece>(WHITE, KNIGHT), {6, 0});
-        setPiece(std::make_unique<Piece>(BLACK, KNIGHT), {6, 7});
+        setPiece(std::make_unique<Knight>(WHITE), {1, 0});
+        setPiece(std::make_unique<Knight>(BLACK), {1, 7});
+        setPiece(std::make_unique<Knight>(WHITE), {6, 0});
+        setPiece(std::make_unique<Knight>(BLACK), {6, 7});
 
-        setPiece(std::make_unique<Piece>(WHITE, BISHOP), {2, 0});
-        setPiece(std::make_unique<Piece>(BLACK, BISHOP), {2, 7});
-        setPiece(std::make_unique<Piece>(WHITE, BISHOP), {5, 0});
-        setPiece(std::make_unique<Piece>(BLACK, BISHOP), {5, 7});
+        setPiece(std::make_unique<Bishop>(WHITE), {2, 0});
+        setPiece(std::make_unique<Bishop>(BLACK), {2, 7});
+        setPiece(std::make_unique<Bishop>(WHITE), {5, 0});
+        setPiece(std::make_unique<Bishop>(BLACK), {5, 7});
 
-        setPiece(std::make_unique<Piece>(WHITE, KING), {4, 0});
-        setPiece(std::make_unique<Piece>(BLACK, KING), {4, 7});
-        setPiece(std::make_unique<Piece>(WHITE, QUEEN), {3, 0});
-        setPiece(std::make_unique<Piece>(BLACK, QUEEN), {3, 7});
+        setPiece(std::make_unique<King>(WHITE), {4, 0});
+        setPiece(std::make_unique<King>(BLACK), {4, 7});
+        setPiece(std::make_unique<Queen>(WHITE), {3, 0});
+        setPiece(std::make_unique<Queen>(BLACK), {3, 7});
         
     }
 

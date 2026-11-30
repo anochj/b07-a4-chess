@@ -279,7 +279,7 @@ bool MoveValidator :: isCheckState (const GameState& game, Colour colour) const{
     return isAttacked (game, kingPiece, WHITE);
 }
 
-bool MoveValidator :: isLegalMove(const GameState& game, const Move& move, const Colour& currentTurn) const{
+bool MoveValidator :: isLegalMove(GameState& game, const Move& move, const Colour& currentTurn) const{
     if (move.start.x >= 8 || move.start.x < 0 || move.start.y < 0 || move.start.y >= 8){
             return false;
         }
@@ -306,23 +306,38 @@ bool MoveValidator :: isLegalMove(const GameState& game, const Move& move, const
     }
 
     if (start_type == KING){
-        return checkKingMovement(move);
+        if (!checkKingMovement(move)){
+            return false;
+        }
     } else if (start_type == QUEEN){
-        return checkQueenMovement(move, game); 
+        if (!checkQueenMovement(move, game)){
+            return false;
+        }
     } else if (start_type == ROOK){
-        return checkRookMovement(move, game); 
+        if (!checkRookMovement(move, game)){
+            return false;
+        }
     } else if (start_type == BISHOP){
-        return checkBishopMovement(move, game); 
+        if (!checkBishopMovement(move, game)){
+            return false;
+        }
     } else if (start_type == KNIGHT){
-        return checkKnightMovement(move); 
+        if (!checkKnightMovement(move)){
+            return false;
+        }
     } else if (start_type == PAWN){
-        return checkPawnMovement(move, game, currentTurn); 
+        if (!checkPawnMovement(move, game, currentTurn)){
+            return false;
+        }
     }
 
-    return false;
+    std::unique_ptr<Piece> captured = game.getBoard().doMove(move);
+    bool inCheck = isCheckState(game, currentTurn);
+    game.getBoard().undoMove(move, std::move(captured));
+    return !(inCheck);
 }
 
-std::vector <Move> MoveValidator :: getAllLegalMoves(const GameState &game) const{
+std::vector <Move> MoveValidator :: getAllLegalMoves(GameState &game) const{
     std::vector<Move> allLegalMoves;
     Colour currentTurn = game.getCurrentTurn();
 

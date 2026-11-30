@@ -21,6 +21,7 @@ public:
     GameState();
     Colour getCurrentTurn() const;
     void setCurrentTurn(Colour currTurn);
+    Board& getBoard();
     const Board& getBoard() const;
 
     std::optional<Coordinate> getEnPassantTarget() const;

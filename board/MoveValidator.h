@@ -17,6 +17,6 @@ public:
     Coordinate findKing (const GameState& game, Colour colour) const;
     bool isAttacked (const GameState& game, Coordinate kingPiece, Colour otherColour) const;
     bool isCheckState (const GameState& game, Colour colour) const;
-    bool isLegalMove(const GameState& game, const Move& move, const Colour& currentTurn) const;
-    std::vector <Move> getAllLegalMoves(const GameState &game) const;
+    bool isLegalMove(GameState& game, const Move& move, const Colour& currentTurn) const;
+    std::vector <Move> getAllLegalMoves(GameState &game) const;
 };
