@@ -2,10 +2,13 @@
 #include <string>
 #include <sstream>
 #include <stdexcept>
+#include <optional>
+#include <vector>
 
 #include "commands/CommandHandler.h"
 #include "core/Types.h"
 #include "core/Game.h"
+#include "board/Move.h"
 
 CommandHandler::CommandHandler(Game &game) : game{game} {};
 
@@ -43,38 +46,117 @@ PlayerType CommandHandler::parsePlayerType(const std::string& in) {
         return PlayerType::COMPUTER2;
     } else if (in == "computer3") {
         return PlayerType::COMPUTER3;
+    } else if (in == "computer4") {
+        return PlayerType::COMPUTER4;
     } else {
         throw std::invalid_argument(in + " is not a valid player type");
     }
 }
 
+PieceType CommandHandler::parsePieceType(char in) {
+    switch (in) {
+        case 'K': 
+        case 'k': 
+            return KING;
+
+        case 'Q': 
+        case 'q': 
+            return QUEEN;
+
+        case 'R': 
+        case 'r': 
+            return ROOK;
+
+        case 'B': 
+        case 'b': 
+            return BISHOP;
+
+        case 'N': 
+        case 'n': 
+            return KNIGHT;
+
+        case 'P': 
+        case 'p': 
+            return PAWN;
+
+        default:
+            throw std::invalid_argument("Invalid piece");
+    }
+}
+
+std::vector<std::string> CommandHandler::splitIntoWords(const std::string& command) {
+    std::istringstream iss{command};
+    std::vector<std::string> words;
+
+    std::string temp;
+    while (iss >> temp)
+        words.push_back(temp);
+
+    return words;
+}
+
 void CommandHandler::execute(const std::string &command) {
     try {
-        std::istringstream words{command};
-        std::string cmd;
+        std::vector<std::string> args = splitIntoWords(command);
 
-        if (!(words >> cmd)) return;
+        if (args.size() == 0)
+            return;
+
+        std::string cmd = args.front();
+        args.erase(args.begin());
 
         // handle creating a new game
         if (cmd == "game")
-            handleGame(words);
-        else {
+            handleGame(args);
+        else if (cmd == "move")
+            handleMove(args);
+        else 
             throw std::invalid_argument("Unknown command: " + cmd);
-        }
+
     } catch (const std::invalid_argument& error) {
         std::cout << error.what() << '\n';
     }
 }
 
-void CommandHandler::handleGame(std::istringstream &args) {
-    std::string inWhiteType;
-    std::string inBlackType;
+void CommandHandler::handleGame(std::vector<std::string> args) {
+    if (args.size() != 2)
+        throw std::invalid_argument("Too many arguments passed. Only 2 expected.");
 
-    args >> inWhiteType;
-    args >> inBlackType;
-
-    PlayerType whiteType = parsePlayerType(inWhiteType);
-    PlayerType blackType = parsePlayerType(inBlackType);
+    PlayerType whiteType = parsePlayerType(args[0]);
+    PlayerType blackType = parsePlayerType(args[1]);
 
     game.startGame(whiteType, blackType);
+}
+
+void CommandHandler::handleMove(std::vector<std::string> args) {
+    // computer move
+    if (args.size() == 0) {
+        game.makeMove();
+        return;
+    }
+
+    if (args.size() == 1 || args.size() > 3)
+        throw std::invalid_argument("Too few or too many arguments passed. Expected none, or 2 or 3.");
+
+    std::string from = args[0];
+    std::string to = args[1];
+
+    std::optional<PieceType> promotion = std::nullopt;
+
+    if (args.size() == 3) {
+        if (args[2].size() != 1)
+            throw std::invalid_argument("Promotion piece must be Q (Queen), R (Rook), B (Bishop), or N (Knight)");
+
+        promotion = parsePieceType(args[2][0]);
+        if (*promotion == KING || *promotion == PAWN) 
+            throw std::invalid_argument("Promotion piece must be Q (Queen), R (Rook), B (Bishop), or N (Knight)");
+    }
+
+    Move move = Move{
+        chessToCoordinate(from),
+        chessToCoordinate(to),
+        promotion,
+    };
+
+    game.makeMove(move);
 }

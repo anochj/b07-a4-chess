@@ -19,6 +19,9 @@ class Game {
 public:
     void startGame(const PlayerType whiteType, const PlayerType blackType);
 
+    void makeMove(); // for computers to make the move
+    void makeMove(Move move); // for player to make move
+
     // display methods
     void printScores();
 };
