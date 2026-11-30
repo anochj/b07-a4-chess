@@ -279,6 +279,175 @@ bool MoveValidator :: isCheckState (const GameState& game, Colour colour) const{
     return isAttacked (game, kingPiece, WHITE);
 }
 
+bool MoveValidator :: isCheckmate(GameState& game, Colour colour) const{
+     
+    if (!isCheckState(game, colour)) {
+        return false;
+    }
+
+    std::vector <Move> allLegalMoves = getAllLegalMoves(game, colour);
+    return allLegalMoves.empty();
+}
+
+bool MoveValidator :: isStalemate(GameState& game, Colour colour) const{
+     
+    if (isCheckState(game, colour)) {
+        return false;
+    }
+
+    std::vector <Move> allLegalMoves = getAllLegalMoves(game, colour);
+    return allLegalMoves.empty();
+}
+
+bool MoveValidator :: kingCanCastle(const Move& move, GameState& game) const{
+    if (move.start.x != 4){
+        return false;
+    }
+
+    if (move.end.x != 2 && move.end.x != 6){
+        return false;
+    }
+
+    int row = move.start.y;
+
+    if (row != move.end.y || (row != 0 && row != 7)){
+    return false;
+    }
+
+    Piece* start_object = game.getBoard().getPiece(move.start);
+    if (start_object == nullptr){
+        return false;
+    }
+    
+    if (start_object ->getType() != KING){
+        return false;
+    }
+
+    Colour colour = start_object ->getColour();
+
+    if (colour == WHITE && row != 0){
+        return false;
+    }
+
+    if (colour == BLACK && row != 7){
+        return false;
+    }
+
+    if (colour == WHITE && move.end.x == 6 && !(game.getCanWhiteKingSideCastle())){
+        return false;
+    }
+
+    if (colour == WHITE && move.end.x == 2 && !(game.getCanWhiteQueenSideCastle())){
+        return false;
+    }
+
+    if (colour == BLACK && move.end.x == 6 && !(game.getCanBlackKingSideCastle())){
+        return false;
+    }
+
+    if (colour == BLACK && move.end.x == 2 && !(game.getCanBlackQueenSideCastle())){
+        return false;
+    }
+
+
+    if (isCheckState(game, colour)){
+        return false;
+    }
+
+    bool inCheck = false;
+    int i = 4;
+    int dir = 0;
+    
+    if (move.end.x == 2){
+        dir = -1;
+    } else {
+        dir = 1;
+    }
+
+    while (!inCheck){
+        i += dir;
+
+        Coordinate destination = {i, row};
+        Move temporaryMove = {move.start, destination};
+        std::unique_ptr<Piece> captured = game.getBoard().doMove(temporaryMove);
+        inCheck = isCheckState(game, colour);
+        game.getBoard().undoMove(temporaryMove, std::move(captured));
+
+        if (i == move.end.x){
+            break;
+        }
+    }
+
+    if (inCheck){
+        return false;
+    }
+
+    return true;
+}
+
+bool MoveValidator :: rookCanCastle(const Move& move, GameState& game) const{
+    int row = move.start.y;
+    int rookNeedsToBe = 0;
+
+    if (move.end.x == 6){
+        rookNeedsToBe = 7;
+    } else {
+        rookNeedsToBe = 0;
+    }
+
+    Piece* start_object = game.getBoard().getPiece({rookNeedsToBe, row}); 
+    
+    if (start_object == nullptr){
+        return false;
+    }
+
+    if (start_object -> getType() != ROOK){
+        return false;
+    }
+
+    Colour colour = start_object -> getColour();  
+
+    if (row == 0 && colour != WHITE){
+        return false;
+    }
+
+    if (row == 7 && colour != BLACK){
+        return false;
+    }
+  
+    return true;
+}
+
+bool MoveValidator :: canCastle(const Move& move, GameState& game) const{
+    int i = 4;
+    int dir = 0;
+
+    if (move.end.x == 6){
+        dir = 1;
+    } else {
+        dir = -1;
+    }
+
+    while (i != move.end.x){
+        i += dir;
+        if (game.getBoard().getPiece({i, move.start.y}) != nullptr){
+            return false;
+        }
+    }
+
+    if (move.end.x == 2 && game.getBoard().getPiece({1, move.start.y}) != nullptr){
+        return false;
+    }
+
+    if (!kingCanCastle(move, game) || !rookCanCastle(move, game)){
+        return false;
+    }
+
+    return true;
+
+
+}
+
 bool MoveValidator :: isLegalMove(GameState& game, const Move& move, const Colour& currentTurn) const{
     if (move.start.x >= 8 || move.start.x < 0 || move.start.y < 0 || move.start.y >= 8){
             return false;
@@ -306,9 +475,16 @@ bool MoveValidator :: isLegalMove(GameState& game, const Move& move, const Colou
     }
 
     if (start_type == KING){
-        if (!checkKingMovement(move)){
+        if (move.start.x == 4 && (move.end.x == 2 || move.end.x == 6) && move.start.y == move.end.y){
+            if (!canCastle(move, game)){
+                return false;
+            }
+        } else {
+            if (!checkKingMovement(move)){
             return false;
+            }
         }
+
     } else if (start_type == QUEEN){
         if (!checkQueenMovement(move, game)){
             return false;
@@ -337,16 +513,15 @@ bool MoveValidator :: isLegalMove(GameState& game, const Move& move, const Colou
     return !(inCheck);
 }
 
-std::vector <Move> MoveValidator :: getAllLegalMoves(GameState &game) const{
+std::vector <Move> MoveValidator :: getAllLegalMoves(GameState &game, Colour colour) const{
     std::vector<Move> allLegalMoves;
-    Colour currentTurn = game.getCurrentTurn();
 
     for (int i = 0; i < 8; i++){
         for (int j = 0; j < 8; j++){
             for (int k = 0; k < 8; k++){
                 for (int m = 0; m < 8; m++){
                     Move move = {{i, j}, {k, m}};
-                    if (isLegalMove(game, move, currentTurn)){
+                    if (isLegalMove(game, move, colour)){
                         allLegalMoves.push_back(move);
                     }
 
