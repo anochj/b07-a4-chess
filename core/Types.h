@@ -1,4 +1,5 @@
 #pragma once
+#include <string>
 
 enum Colour {
     WHITE,
@@ -24,4 +25,6 @@ enum PieceType {
 
 struct Coordinate {
     int x, y;
+    Coordinate(int x, int y) : x{x}, y{y} {};
+    explicit Coordinate(const std::string &chess);
 };

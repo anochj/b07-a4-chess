@@ -22,9 +22,10 @@ class Game {
     std::unique_ptr<Player> createPlayer(const PlayerType type, const Colour colour);
     std::unique_ptr<Piece> createPiece(const PieceType type, const Colour colour);
 
+    void endGame(); // clears the players and currentGame
+
 public:
     void startGame(const PlayerType whiteType, const PlayerType blackType);
-    GameState *getGame();
 
     // setup methods
     bool isInSetup();
@@ -44,4 +45,6 @@ public:
 
     // display methods
     void printScores();
+    void printStatus(); // prints check, checkmate or stalemate and ends game
+    void printBoard();
 };

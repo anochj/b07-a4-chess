@@ -75,7 +75,7 @@ bool MoveValidator :: isPathClear(const Move& move, const GameState& game, std::
     }
     return true;
 }
-  
+
 bool MoveValidator::checkPawnAttack(const Move& move, Colour currentTurn) const {
 
     if (currentTurn == WHITE && move.end.y == move.start.y + 1 && (move.end.x == move.start.x + 1 || move.end.x == move.start.x - 1)) {
@@ -424,6 +424,7 @@ bool MoveValidator :: canCastle(const Move& move, GameState& game) const{
 }
 
 bool MoveValidator :: isLegalMove(GameState& game, const Move& move, const Colour& currentTurn) const{
+    // TODO: make a helper method to validate x, y
     if (move.start.x >= 8 || move.start.x < 0 || move.start.y < 0 || move.start.y >= 8){
             return false;
         }
@@ -449,19 +450,25 @@ bool MoveValidator :: isLegalMove(GameState& game, const Move& move, const Colou
         return false;
     }
 
+    // promotion logic
     if (move.promotion.has_value()){
         if (start_type != PAWN){
             return false;
         }
 
+        // TODO: maybe just check if it's a king or a pawn, and reject if it is
         if (move.promotion.value() != QUEEN && move.promotion.value() != ROOK && move.promotion.value() != KNIGHT && move.promotion.value() != BISHOP){
             return false;
         }
 
-        if (currentTurn == WHITE && move.end.y != 7 || currentTurn == BLACK && move.end.y != 0){
+        if (
+            (currentTurn == WHITE && move.end.y != 7) || 
+            (currentTurn == BLACK && move.end.y != 0)
+        ){
             return false;
         }
     } else {
+        // checking if a promotion is required
         if (start_type == PAWN && currentTurn == WHITE && move.end.y == 7 || start_type == PAWN && currentTurn == BLACK && move.end.y == 0){
             return false;
         }
@@ -469,6 +476,7 @@ bool MoveValidator :: isLegalMove(GameState& game, const Move& move, const Colou
 
     bool enPassant = false;
 
+    // pawn movement
     if (start_type == PAWN){
         if (!start_object->isValidMovement(move, game)) {
             if (!checkEnPassant(move, game, currentTurn)){
@@ -477,7 +485,23 @@ bool MoveValidator :: isLegalMove(GameState& game, const Move& move, const Colou
                 enPassant = true;
             }
         }
-    } else if (!start_object ->isValidMovement(move, game)){
+    } 
+    // king movement
+    else if (start_type == KING) {
+        bool isCastling =
+            move.start.x == 4 &&
+            move.start.y == move.end.y &&
+            (move.end.x == 2 || move.end.x == 6);
+
+        if (isCastling) {
+            if (!canCastle(move, game)) {
+                return false;
+            }
+        } else if (!start_object->isValidMovement(move, game)) {
+            return false;
+        }
+    }
+    else if (!start_object ->isValidMovement(move, game)){
         return false;
     }
 

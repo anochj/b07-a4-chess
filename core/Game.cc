@@ -14,6 +14,8 @@
 #include <stdexcept>
 #include <iostream>
 
+
+
 bool Game::isInSetup() {
     return isSetup;
 }
@@ -23,11 +25,16 @@ bool Game::isGameRunning() {
 }
 
 void Game::printScores() {
-    std::cout << "Final Score:\n" << std::endl;
+    std::cout << "Final Score:\n";
     std::cout << "White: " << whiteScore << std::endl;
     std::cout << "Black: " << blackScore << std::endl;
 }
 
+void Game::printBoard() {
+    if (!currentGame)
+        return;
+    currentGame->getBoard().display();
+}
 
 std::unique_ptr<Player> Game::createPlayer(const PlayerType type, const Colour colour) {
     if (type == PlayerType::HUMAN) {
@@ -53,24 +60,38 @@ void Game::startGame(const PlayerType whiteType, const PlayerType blackType) {
     blackPlayer = createPlayer(blackType, BLACK);
 
     isRunning = true;
+    currentGame->initCastlingRights();
     currentGame->getBoard().display();
+    printStatus();
 }
 
-void Game::resign() {
+void Game::endGame() {
     if (!isGameRunning())
-        throw std::invalid_argument("Cannot resign. No game is running.");
-
-    if (currentGame->getCurrentTurn() == WHITE) {
-        blackScore++;
-    } else {
-        whiteScore++;
-    }
+        throw std::invalid_argument("Cannot end game. No game is running.");
 
     currentGame.reset();
     whitePlayer.reset();
     blackPlayer.reset();
 
     isRunning = false;
+}
+
+void Game::resign() {
+    if (!isGameRunning())
+        throw std::invalid_argument("Cannot resign. No game is running.");
+
+    Colour currentTurn = currentGame->getCurrentTurn();
+    if (currentTurn == WHITE)
+    {
+        blackScore++;
+    }
+    else
+    {
+        whiteScore++;
+    }
+
+    std::cout << (currentTurn == WHITE ? "Black" : "White") << " wins!\n";
+    endGame();
 }
 
 // move method for computers
@@ -86,13 +107,9 @@ void Game::makeMove() {
 
     Move move = player->getMove(*currentGame);
 
-    MoveValidator validator;
-    if (!validator.isLegalMove(*currentGame, move, currentColour))
-        throw std::invalid_argument("Cannot make illegal move.");
-    
-    currentGame->getBoard().movePiece(move);
-    currentGame->setCurrentTurn(currentColour == WHITE ? BLACK : WHITE);
+    currentGame->applyMove(move);
     currentGame->getBoard().display();
+    printStatus();
 }
 
 void Game::makeMove(const Move move) {
@@ -105,15 +122,11 @@ void Game::makeMove(const Move move) {
     if (!player->isHuman())  
         throw std::invalid_argument("Computer player needs no input.");
 
-    MoveValidator validator;
-    if (!validator.isLegalMove(*currentGame, move, currentColour))
-        throw std::invalid_argument("Cannot make illegal move.");
-    
-    currentGame->getBoard().movePiece(move);
-    currentGame->setCurrentTurn(currentColour == WHITE ? BLACK : WHITE);
-    currentGame->getBoard().display();
-}
 
+    currentGame->applyMove(move);
+    currentGame->getBoard().display();
+    printStatus();
+}
 
 void Game::startSetup() {
     if (isGameRunning())
@@ -141,6 +154,8 @@ void Game::endSetup() {
     // no edge pawns
     if (validator.arePawnsOnEdgeRows(*currentGame))
         throw std::invalid_argument("Pawns cannot be on the first or last row of the board");
+
+    currentGame->initCastlingRights();
 
     isSetup = false;
 }
@@ -197,4 +212,36 @@ void Game::setupTurn(const Colour colour) {
 
     currentGame->setCurrentTurn(colour);
     std::cout << (colour == WHITE ? "White" : "Black") << " is next to go." << std::endl;
+}
+
+void Game::printStatus() {
+    if (!isGameRunning()) return;
+
+    MoveValidator validator;
+    Colour currentTurn = currentGame->getCurrentTurn();
+    // if checkmate
+    if (validator.isCheckmate(*currentGame, currentTurn)) {
+        Colour winner = currentTurn == WHITE ? BLACK : WHITE;
+        std::cout << "Checkmate! " << (winner == WHITE ? "White" : "Black") << " wins!\n";
+
+        // update score
+        if (winner == WHITE)
+            whiteScore++;
+        else
+            blackScore++;
+
+        endGame();
+    }
+    else if (validator.isStalemate(*currentGame, currentTurn))
+    {
+        std::cout << "Stalemate!\n";
+        whiteScore += 0.5;
+        blackScore += 0.5;
+
+        endGame();
+    }
+    else if (validator.isCheckState(*currentGame, currentTurn))
+    {
+        std::cout << (currentTurn == WHITE ? "White" : "Black") << " is in check." << std::endl;
+    }
 }

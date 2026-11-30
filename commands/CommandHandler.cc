@@ -95,15 +95,15 @@ std::vector<std::string> CommandHandler::splitIntoWords(const std::string& comma
 }
 
 void CommandHandler::execute(const std::string &command) {
+    std::vector<std::string> args = splitIntoWords(command);
+
+    if (args.size() == 0)
+        return;
+
+    std::string cmd = args.front();
+    args.erase(args.begin());
+
     try {
-        std::vector<std::string> args = splitIntoWords(command);
-
-        if (args.size() == 0)
-            return;
-
-        std::string cmd = args.front();
-        args.erase(args.begin());
-
         if (game.isInSetup()) {
             handleSetup(cmd, args);
             return;
@@ -129,6 +129,8 @@ void CommandHandler::execute(const std::string &command) {
 
     } catch (const std::invalid_argument& error) {
         std::cout << error.what() << '\n';
+        if (cmd == "move")
+            game.printBoard();
     }
 }
 
