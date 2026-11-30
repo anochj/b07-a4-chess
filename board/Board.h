@@ -19,6 +19,8 @@ public:
     std::unique_ptr<Piece> doMove(const Move& move);
     void undoMove(const Move& move, std::unique_ptr<Piece> captured);
 
+    void moveRookForCastle(const Move& move);
+
     // board methods
     void clearBoard(); // empties all the pieces on the board
     void setUpBoard();

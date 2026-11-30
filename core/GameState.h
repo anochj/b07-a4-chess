@@ -36,5 +36,10 @@ public:
     void setCanBlackKingSideCastle(bool move);
     void setCanWhiteQueenSideCastle(bool move);
     void setCanWhiteKingSideCastle(bool move);
+
+    void checkRookCapture(const Move& move, const Board& board);
+    void checkRookMovement(const Move& move, const Board& board);
+    void checkKingMovement(const Move& move, const Board& board);
+    void updateCastlingRights(const Move& move, const Board& board);
     
 };

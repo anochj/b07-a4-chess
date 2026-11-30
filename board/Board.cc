@@ -31,6 +31,14 @@
         setPiece(std::move(captured), move.end);
     }
 
+    void Board :: moveRookForCastle(const Move& move){
+        if (move.end.x == 6){
+            movePiece ({{7, move.start.y}, {5, move.start.y}});
+        } else if (move.end.x == 2) {
+            movePiece ({{0, move.start.y}, {3, move.start.y}});
+        }
+    }
+
     void Board :: clearBoard(){
         for (int i = 0; i < 8; i++){
             for (int j = 0; j < 8; j++){

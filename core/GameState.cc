@@ -49,4 +49,89 @@ void GameState :: setCanWhiteQueenSideCastle(bool move){
 void GameState :: setCanWhiteKingSideCastle(bool move){
     canWhiteKingSideCastle = move;
 }
+
+void GameState::checkRookCapture(const Move& move, const Board& board){
+    Piece* capturedPiece = board.getPiece(move.end);
+
+    if (capturedPiece == nullptr){
+        return;
+    }
+
+    if (capturedPiece ->getType() != ROOK){
+        return;
+    }
+
+    Colour colour = capturedPiece ->getColour();
+
+    if (colour == WHITE && move.end.x == 0 && move.end.y == 0){
+        setCanWhiteQueenSideCastle(false);
+
+    } else if (colour == WHITE && move.end.x == 7 && move.end.y == 0){
+        setCanWhiteKingSideCastle(false);
+
+    } else if (colour == BLACK && move.end.x == 0 && move.end.y == 7){
+        setCanBlackQueenSideCastle(false);
+
+    } else if  (colour == BLACK && move.end.x == 7 && move.end.y == 7){
+        setCanBlackKingSideCastle(false);
+
+    }
+}
+
+void GameState::checkRookMovement(const Move& move, const Board& board){
+    Piece* start_piece = board.getPiece(move.start);
+
+    if (start_piece == nullptr){
+        return;
+    }
+
+    if (start_piece ->getType() != ROOK){
+        return;
+    }
+
+    Colour colour = start_piece ->getColour();
+
+    if (colour == WHITE && move.start.x == 0 && move.start.y == 0){
+        setCanWhiteQueenSideCastle(false);
+
+    } else if (colour == WHITE && move.start.x == 7 && move.start.y == 0){
+        setCanWhiteKingSideCastle(false);
+
+    } else if (colour == BLACK && move.start.x == 0 && move.start.y == 7){
+        setCanBlackQueenSideCastle(false);
+
+    } else if  (colour == BLACK && move.start.x == 7 && move.start.y == 7){
+        setCanBlackKingSideCastle(false);
+
+    }
+}
+
+void GameState::checkKingMovement(const Move& move, const Board& board){
+    Piece* start_piece = board.getPiece(move.start);
+
+    if (start_piece == nullptr){
+        return;
+    }
+
+    if (start_piece ->getType() != KING){
+        return;
+    }
+
+    Colour colour = start_piece ->getColour();
+
+    if (colour == WHITE){
+        setCanWhiteQueenSideCastle(false);
+        setCanWhiteKingSideCastle(false);
+
+    } else if (colour == BLACK){
+        setCanBlackQueenSideCastle(false);
+        setCanBlackKingSideCastle(false);
+    }
+}
+
+void GameState::updateCastlingRights(const Move& move, const Board& board){
+    checkRookCapture(move, board);
+    checkRookMovement(move, board);
+    checkKingMovement(move, board);
+}
     
