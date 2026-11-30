@@ -1,6 +1,7 @@
 #include "Game.h"
 #include "player/Player.h"
 #include "player/HumanPlayer.h"
+#include "player/ComputerPlayer.h"
 #include "core/Types.h"
 #include "board/MoveValidator.h"
 #include "pieces/King.h"
@@ -31,11 +32,20 @@ void Game::printScores() {
 
 std::unique_ptr<Player> Game::createPlayer(const PlayerType type, const Colour colour) {
     if (type == PlayerType::HUMAN) {
-        return std::make_unique<HumanPlayer>(HumanPlayer{colour});
+        return std::make_unique<HumanPlayer>(colour);
     } else {
         // TODO: handle the computer cases
-        throw std::invalid_argument("not implemented yet");
-    }
+        if(type == PlayerType::COMPUTER1)
+            return std::make_unique<ComputerPlayer>(colour, 1);
+        else if(type== PlayerType::COMPUTER2)
+            return std::make_unique<ComputerPlayer>(colour, 2);
+        else if(type== PlayerType::COMPUTER3)
+            return std::make_unique<ComputerPlayer>(colour, 3);
+        else{
+            throw std::invalid_argument("Computer level not done with implementatoin");
+            //Need to do computer level 4 later
+        }
+    }   
 }
 
 void Game::startGame(const PlayerType whiteType, const PlayerType blackType) {

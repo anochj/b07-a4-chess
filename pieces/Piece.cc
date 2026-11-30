@@ -7,3 +7,7 @@ Colour Piece :: getColour() const{
 PieceType Piece :: getType() const{
     return type;
 }
+
+int Piece::getValue() const{
+    return value;
+}
