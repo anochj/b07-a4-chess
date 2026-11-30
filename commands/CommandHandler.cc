@@ -132,7 +132,7 @@ void CommandHandler::execute(const std::string &command) {
     }
 }
 
-void CommandHandler::handleGame(std::vector<std::string> args) {
+void CommandHandler::handleGame(const std::vector<std::string>& args) {
     if (args.size() != 2)
         throw std::invalid_argument("Too many arguments passed. Only 2 expected.");
 
@@ -142,7 +142,7 @@ void CommandHandler::handleGame(std::vector<std::string> args) {
     game.startGame(whiteType, blackType);
 }
 
-void CommandHandler::handleMove(std::vector<std::string> args) {
+void CommandHandler::handleMove(const std::vector<std::string>& args) {
     // computer move
     if (args.size() == 0) {
         game.makeMove();
@@ -181,7 +181,7 @@ void CommandHandler::handleResignation() {
 
 void CommandHandler::handleSetup(
     const std::string &command, 
-    const std::vector<std::string> args
+    const std::vector<std::string>& args
 ) {
     if (command == "+") {
         if (args.size() != 2 || args[0].size() != 1)

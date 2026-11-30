@@ -17,10 +17,10 @@ class CommandHandler {
     PlayerType parsePlayerType(const std::string &in);
     PieceType parsePieceType(char in);
 
-    void handleMove(const std::vector<std::string> args);
-    void handleGame(const std::vector<std::string> args);
+    void handleMove(const std::vector<std::string>& args);
+    void handleGame(const std::vector<std::string>& args);
     void handleResignation();
-    void handleSetup(const std::string &command, const std::vector<std::string> args);
+    void handleSetup(const std::string &command, const std::vector<std::string>& args);
 
 public:
     explicit CommandHandler(Game& game);
