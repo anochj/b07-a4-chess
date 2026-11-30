@@ -1,11 +1,11 @@
 #pragma once
 
-enum Colour {
+enum class Colour {
     WHITE,
     BLACK
 };
 
-enum PlayerType {
+enum class PlayerType {
     HUMAN,
     COMPUTER1,
     COMPUTER2,
@@ -13,7 +13,7 @@ enum PlayerType {
     COMPUTER4,
 };
 
-enum PieceType {
+enum class PieceType {
     KING, 
     QUEEN,
     ROOK,
