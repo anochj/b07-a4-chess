@@ -153,3 +153,29 @@ void Board::display() {
 
     std::cout << "\n  abcdefgh\n";
 }
+
+Board::Iterator::Iterator(const Board* board, int index) : board{board}, index{index} {}
+
+Piece* Board::Iterator::operator*() const {
+    int x = index % 8;
+    int y = index / 8; // floor division
+
+    return board->getPiece({x, y});
+}
+
+Board::Iterator& Board::Iterator::operator++() {
+    ++index;
+    return *this;
+}
+
+bool Board::Iterator::operator!=(const Iterator& other) const {
+    return board != other.board || index != other.index;
+}
+
+Board::Iterator Board::begin() const {
+    return Iterator{this, 0};
+}
+
+Board::Iterator Board::end() const {
+    return Iterator{this, 64};
+}

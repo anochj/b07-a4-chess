@@ -25,4 +25,19 @@ public:
     void clearBoard(); // empties all the pieces on the board
     void setUpBoard();
     void display(); // prints the board
+
+    // iterator
+    class Iterator {
+        const Board* board;
+        int index;
+
+    public:
+        Iterator(const Board* board, int index);
+        Piece* operator*() const;
+        Iterator& operator++();
+        bool operator!=(const Iterator& other) const;
+    };
+
+    Iterator begin() const;
+    Iterator end() const;
 };
