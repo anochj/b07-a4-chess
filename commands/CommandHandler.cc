@@ -14,6 +14,8 @@
 CommandHandler::CommandHandler(Game& game) : game{game} {};
 
 void CommandHandler::run() {
+    std::cout << "Welcome to our B07 Chess game! Enter \"help\" for a list of commands.\n";
+
     std::string line;
     while (std::getline(std::cin, line)) {
         execute(line);
@@ -91,6 +93,20 @@ void CommandHandler::execute(const std::string& command) {
     args.erase(args.begin());
 
     try {
+        // help command gets priority
+        if (cmd == "help") {
+            if (!args.empty())
+                throw std::invalid_argument("Expected no arguments.");
+            std::cout << "game <white-player> <black-player> : human or computer1-computer5\n";
+            std::cout << "move <from> <to> [promotion] : human move\n";
+            std::cout << "move : computer move\n";
+            std::cout << "setup, with its +, -, =, and done commands\n";
+            std::cout << "resign\n";
+            std::cout << "undo / redo\n";
+            std::cout << "eval / evaluate\n";
+            std::cout << "Ctrl + D : exit and print final scores\n";
+        }
+
         if (game.isInSetup()) {
             handleSetup(cmd, args);
             return;
