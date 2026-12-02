@@ -549,13 +549,13 @@ std::vector <Move> MoveValidator :: getAllLegalMoves(GameState &game, Colour col
 
     for (int i = 0; i < 8; i++){
         for (int j = 0; j < 8; j++){
+            Piece* start_object = game.getBoard().getPiece({i, j});
+            if (start_object == nullptr || start_object->getColour() != colour){
+                continue;
+            }
+            
             for (int k = 0; k < 8; k++){
                 for (int m = 0; m < 8; m++){
-                    Piece* start_object = game.getBoard().getPiece({i, j});
-                    if (start_object == nullptr || start_object->getColour() != colour){
-                        continue;
-                    }
-
                     if (start_object->getType() == PAWN && (start_object->getColour() == WHITE && m == 7 || start_object->getColour() == BLACK && m == 0)){
                         
                         Move promoteQueen = {{i, j}, {k, m}, QUEEN};

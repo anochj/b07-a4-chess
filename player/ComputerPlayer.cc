@@ -115,13 +115,6 @@ float ComputerPlayer::evaluateBoard(GameState& state) {
 
     // checkmate score & stalemate
     MoveValidator validator;
-    if (validator.isCheckmate(state, colour)) {
-        return -1000.f;
-    } else if (validator.isCheckmate(state, oppColour)) {
-        return 1000.f;
-    } else if (validator.isStalemate(state, colour) || validator.isStalemate(state, oppColour)) {
-        return 0.f;
-    }
 
     // check score boost
     if (validator.isCheckState(state, colour)) {
