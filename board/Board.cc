@@ -9,30 +9,40 @@
 
 Board::Board() { }
 
+//returns the pointer of the piece at the given coordinate
 Piece* Board :: getPiece(Coordinate coord) const{
     return board [coord.x][coord.y].get();
 }
+
+//takes the piece's unique pointer and gives ownership to the given coordinate 
 void Board :: setPiece(std::unique_ptr<Piece> piece, Coordinate coord){
     board[coord.x][coord.y] = std::move(piece);
 }
+
+//takes the piece's unique pointer and gives ownership to the new given coordinate 
 void Board :: movePiece(const Move &move){
     board[move.end.x][move.end.y] = std::move(board[move.start.x][move.start.y]);
 }
 
 std::unique_ptr<Piece> Board :: doMove(const Move& move, std::unique_ptr<Piece>& promotedPawn, bool enPassant){
+    //if the current move is enpassant, move the attacking piece and return the captured piece which is the piece to the left or right
     if (enPassant){
         std::unique_ptr<Piece> captured = std::move(board[move.end.x][move.start.y]);
         movePiece(move);
         return captured; 
     }
 
+    //for any non passant move, the captured piece is the end of move so you set that and move the original piece to the end
     std::unique_ptr<Piece> captured = std::move(board[move.end.x][move.end.y]);
     movePiece(move);
 
+    //checks if a promotion value was provided 
     if (move.promotion.has_value()){
         Colour colour = board [move.end.x][move.end.y]->getColour();
+        //keeps track of the pawn that just got promoted in case undo is required
         promotedPawn = std::move(board[move.end.x][move.end.y]);
 
+        //changes the pawn for the promotion piece of the users choice
         if (move.promotion.value() == QUEEN){
             setPiece(std::make_unique<Queen>(colour), {move.end.x, move.end.y});
         } else if (move.promotion.value() == BISHOP){
@@ -65,9 +75,12 @@ void Board :: undoMove(const Move& move, std::unique_ptr<Piece> captured, std::u
 }
 
 void Board :: moveRookForCastle(const Move& move){
+    //since castling is only done by moving the king, rook must be done manually
     if (move.end.x == 6){
+        //if you move the king from x slot 4 to 6, then the rook moves from 7 to 5
         movePiece ({{7, move.start.y}, {5, move.start.y}});
     } else if (move.end.x == 2) {
+        //if you move the king from x slot 4 to 2, then the rook moves from 0 to 3
         movePiece ({{0, move.start.y}, {3, move.start.y}});
     }
 }
@@ -82,26 +95,31 @@ void Board :: clearBoard(){
 }
 
 void Board :: setUpBoard(){
+    //add all the pawns to the board
     for (int i = 0; i < 8; i++){
         setPiece(std::make_unique<Pawn>(WHITE), {i, 1});
         setPiece(std::make_unique<Pawn>(BLACK), {i, 6});
     }
 
+    //add the 4 rooks
     setPiece(std::make_unique<Rook>(WHITE), {0, 0});
     setPiece(std::make_unique<Rook>(BLACK), {0, 7});
     setPiece(std::make_unique<Rook>(WHITE), {7, 0});
     setPiece(std::make_unique<Rook>(BLACK), {7, 7});
 
+     //add the 4 knights
     setPiece(std::make_unique<Knight>(WHITE), {1, 0});
     setPiece(std::make_unique<Knight>(BLACK), {1, 7});
     setPiece(std::make_unique<Knight>(WHITE), {6, 0});
     setPiece(std::make_unique<Knight>(BLACK), {6, 7});
 
+     //add the 4 bishops
     setPiece(std::make_unique<Bishop>(WHITE), {2, 0});
     setPiece(std::make_unique<Bishop>(BLACK), {2, 7});
     setPiece(std::make_unique<Bishop>(WHITE), {5, 0});
     setPiece(std::make_unique<Bishop>(BLACK), {5, 7});
 
+     //add the kings and queens
     setPiece(std::make_unique<King>(WHITE), {4, 0});
     setPiece(std::make_unique<King>(BLACK), {4, 7});
     setPiece(std::make_unique<Queen>(WHITE), {3, 0});
@@ -110,6 +128,7 @@ void Board :: setUpBoard(){
 }
 
 void Board::display() {
+    //start from top to bottom so 7 to 0
     for (int y = 7; y >= 0; --y) {
         std::cout << y + 1 << ' ';
 
@@ -124,6 +143,7 @@ void Board::display() {
             bool white = piece->getColour() == WHITE;
             char symbol = ' ';
 
+            //sets the symbol based on its type and colour 
             switch (piece->getType()) {
                 case KING:
                     symbol = white ? 'K' : 'k';
@@ -148,6 +168,7 @@ void Board::display() {
             std::cout << symbol;
         }
 
+        //after every row print a new line
         std::cout << '\n';
     }
 

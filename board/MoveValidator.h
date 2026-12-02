@@ -6,7 +6,7 @@
 
 class MoveValidator {
 public:
-    bool isPathClear(const Move& move, const GameState& game, std::string description) const;
+    bool isPathClear(const Move& move, const GameState& game) const;
 
     bool checkKingMovement(const Move& move) const;
     bool checkQueenMovement(const Move& move, const GameState& game) const;

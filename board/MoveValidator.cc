@@ -2,86 +2,59 @@
 #include "core/GameState.h"
 #include "pieces/Piece.h"
 
-bool MoveValidator :: isPathClear(const Move& move, const GameState& game, std:: string description) const{
-    if (description == "diagnal") {
-    int smaller = 0;
-    int bigger = 0;
-    int x = 0;
-    int dir = 0;
+//checks if there aren't any pieces in the path between the start and the end
+bool MoveValidator :: isPathClear(const Move& move, const GameState& game) const{
+    //variables to check which way its moving
+    int hor_dir = 0;
+    int vert_dir = 0;
 
+
+    //its moving upwards
     if (move.start.y < move.end.y) {
-        smaller = move.start.y;
-        bigger = move.end.y;
-        x = move.start.x;
+        vert_dir = 1;
+    //its moving downwards
+    } else if (move.start.y > move.end.y){
+        vert_dir = -1;   
+    }
 
-        if (move.end.x > move.start.x) {
-            dir = 1;
-        } else {
-            dir = -1;
+    //its moving right
+    if (move.start.x < move.end.x) {
+        hor_dir = 1;
+    //its moving left
+    } else if (move.start.x > move.end.x){
+        hor_dir = -1;   
+    }
+
+    int x = move.start.x;
+    int y = move.start.y;
+
+    //loops through the path and checks if there is an object in it
+    while (x != move.end.x || y != move.end.y){
+        x += hor_dir;
+        y += vert_dir;
+
+        //we dont need to check our final destination
+        if (x == move.end.x && y == move.end.y) {
+            break;
         }
 
-} else {
-    smaller = move.end.y;
-    bigger = move.start.y;
-    x = move.end.x;
-
-    if (move.start.x > move.end.x) {
-        dir = 1;
-    } else {
-        dir = -1;
-    }
-}
-
-    for (int i = smaller + 1; i < bigger; i++) {
-        x += dir;
-
-        if (game.getBoard().getPiece({x, i}) != nullptr) {
+        //if there is an object in the path that immediately return false
+        if (game.getBoard().getPiece({x, y}) != nullptr) {
             return false;
         }
     }
-        
-    } else if (description == "vertical"){
-        int smaller = 0;
-        int bigger = 0;
-        if (move.start.y < move.end.y){
-            smaller = move.start.y;
-            bigger = move.end.y;
-        } else {
-            smaller = move.end.y;
-            bigger = move.start.y;
-        }
 
-        for (int i = smaller + 1; i < bigger; i++){
-            if (game.getBoard().getPiece({move.start.x, i}) != nullptr){
-                return false;
-            }
-        }
-    } else {
-        int smaller = 0;
-        int bigger = 0;
-        if (move.start.x < move.end.x){
-            smaller = move.start.x;
-            bigger = move.end.x;
-        } else {
-            smaller = move.end.x;
-            bigger = move.start.x;
-        }
-
-        for (int i = smaller + 1; i < bigger; i++){
-            if (game.getBoard().getPiece({i, move.start.y}) != nullptr){
-                return false;
-            }
-        }
-    }
     return true;
 }
 
 bool MoveValidator::checkPawnAttack(const Move& move, Colour currentTurn) const {
 
+    //white pawn is capturing an existing black piece by moving up left or up right 
     if (currentTurn == WHITE && move.end.y == move.start.y + 1 && (move.end.x == move.start.x + 1 || move.end.x == move.start.x - 1)) {
         return true;
     }
 
+    //black pawn is capturing an existing white piece by moving up left or up right (down by coordinates)
     if (currentTurn == BLACK && move.end.y == move.start.y - 1 && (move.end.x == move.start.x + 1 || move.end.x == move.start.x - 1)) {
         return true;
     }
@@ -90,35 +63,38 @@ bool MoveValidator::checkPawnAttack(const Move& move, Colour currentTurn) const 
 }
 
 bool  MoveValidator::checkEnPassant(const Move& move, GameState& game, Colour colour) const{
-    
+    //the last move wasn't a double push so enpassant isnt possible
     if (!(game.getEnPassantTarget().has_value())){
         return false;
     }
 
     Coordinate enPassantTarget = game.getEnPassantTarget().value();
-
+    //if there is a piece at the place we're trying to enpassant to then it can't happen
     if (game.getBoard().getPiece(enPassantTarget) != nullptr){
         return false;
     }
-
+    //if the move.end isn't the target for enPassant then it cant be down
     if (enPassantTarget.x != move.end.x || enPassantTarget.y != move.end.y){
         return false;
     }
 
+    //checks if its a valid pawn attack, because the pawn needs to move up and left/right
     if (!checkPawnAttack(move, colour)){
         return false;
     }
 
+    //there needs to be a piece at the left/right of the starting piece at the start
     Piece *capturingPiece = game.getBoard().getPiece({move.end.x, move.start.y});
 
+    //return false if that dont exist
     if (capturingPiece == nullptr){
         return false;
     }
-
+    //if the piece is the same colour then its not an opposing piece and cant be captured so reject
     if (capturingPiece ->getColour() == colour){
         return false;
     }
-
+    //if the piece isnt a pawn then it didnt get double pushed and cant be captured via enpassant
     if (capturingPiece ->getType() != PAWN){
         return false;
     }
@@ -127,26 +103,32 @@ bool  MoveValidator::checkEnPassant(const Move& move, GameState& game, Colour co
 }
 
 
+//finds the king square
 Coordinate MoveValidator :: findKing (const GameState& game, Colour colour) const{
+    //loops through the entire board
     for (int i = 0; i < 8; i++){
         for (int j =0; j < 8; j++){
+
+            //get the piece pointer at that coordinate
             Piece* chosen_piece = game.getBoard().getPiece({i,j});
 
+            //if it doesnt exist, there aren't any pieices there so continue
             if (chosen_piece == nullptr){
                 continue;
             }
 
+            //if there is a piece of another colour it cant be the king we're looking for so skip
             if (chosen_piece ->getColour() != colour){
                 continue;
             }
 
+            //if it is the same colour and a king that return that coordinate
             if (chosen_piece ->getType() == KING){
                 return {i,j};
             }
-
-
         }
     }
+    //default coordinate if kind cant be found
     return {8,8};
 }
 
@@ -175,60 +157,50 @@ int MoveValidator :: numberOfKings(const GameState& game, Colour colour) const {
     return count;
 }
 
+//checks if a piece is being attacked
 bool MoveValidator :: isAttacked (const GameState& game, Coordinate kingPiece, Colour otherColour) const{
+    //gets every piece on the board via 2 for loops
     for (int i = 0; i < 8; i++){
         for (int j = 0; j < 8; j++){
             Piece* chosen_piece = game.getBoard().getPiece({i,j});
 
+            //if there isnt a piece at the slot then our given piece cant be attacked by it
             if (chosen_piece == nullptr){
                 continue;
             }
-
+            //if the piece is the same colour as our given piece, our given piece cant be attacked by it
             if (chosen_piece ->getColour() != otherColour){
                 continue;
             }
-
+            //checks the type of the piece at the slot to see if it can capture the king via a valid move (see if the king is in check)
             PieceType type = chosen_piece->getType();
             Move move = {{i, j}, kingPiece};
 
             if (type == PAWN) {
+                //checks if its a valid pawn attack
                 if (checkPawnAttack(move, otherColour)) {
                     return true;
                 }
             } else {
+                //checks if its a valid move for any other piece via the isValidMovement within the pieces class
                 if (!chosen_piece->isValidMovement(move, game)) {
                     continue;
                 }
 
+                //if the type is bishop, rook, or queen check if the path is clear, skips through if it isnt
                 if (type == BISHOP){
-                    if (!isPathClear(move, game, "diagnal")){
+                    if (!isPathClear(move, game)){
                         continue;
                     }
 
                 } else if (type == ROOK){
-                    if (move.end.x == move.start.x){
-                        if (!isPathClear(move, game, "vertical")){
-                            continue;
-                        }
-                    } else if (move.end.y == move.start.y){
-                        if (!isPathClear(move, game, "horizontal")){
-                            continue;
-                        }
+                    if (!isPathClear(move, game)){
+                        continue;
                     }
 
                 } else if (type == QUEEN){
-                    if (move.end.x == move.start.x){
-                        if (!isPathClear(move, game, "vertical")){
-                            continue;
-                        }
-                    } else if (move.end.y == move.start.y){
-                        if (!isPathClear(move, game, "horizontal")){
-                            continue;
-                        }
-                    } else {
-                        if (!isPathClear(move, game, "diagnal")){
-                            continue;
-                        }
+                    if (!isPathClear(move, game)){
+                        continue;
                     }    
                 }
 
@@ -240,36 +212,43 @@ bool MoveValidator :: isAttacked (const GameState& game, Coordinate kingPiece, C
     return false;
 }
 
+//checks if the given king is in check
 bool MoveValidator :: isCheckState (const GameState& game, Colour colour) const{
     Coordinate kingPiece = findKing(game, colour);
-
+     //rare case: king cant be found
     if (kingPiece.x == 8 && kingPiece.y == 8) {
         return false;
     }
 
+    //checks if the given king is under attack via the isAttacked() function
     if (colour == WHITE){
         return isAttacked (game, kingPiece, BLACK);
     }
     return isAttacked (game, kingPiece, WHITE);
 }
 
+//checks checkmate by seeing if the king is currently under check and has no legal moves
 bool MoveValidator :: isCheckmate(GameState& game, Colour colour) const{
      
+    //king is in check
     if (!isCheckState(game, colour)) {
         return false;
     }
 
     std::vector <Move> allLegalMoves = getAllLegalMoves(game, colour);
+    //if there are no legal moves, then checkmate or else game continues
     return allLegalMoves.empty();
 }
 
 bool MoveValidator :: isStalemate(GameState& game, Colour colour) const{
      
+    //king is not in check
     if (isCheckState(game, colour)) {
         return false;
     }
 
     std::vector <Move> allLegalMoves = getAllLegalMoves(game, colour);
+    //if there are no legal moves, then stalemate or else game continues
     return allLegalMoves.empty();
 }
 
@@ -505,37 +484,23 @@ bool MoveValidator :: isLegalMove(GameState& game, const Move& move, const Colou
         return false;
     }
 
-    if (start_type == BISHOP){
-        if (!isPathClear(move, game, "diagnal")){
-            return false;
-        }
+    //if the type is bishop, rook, or queen check if the path is clear, skips through if it isnt
+                if (start_type == BISHOP){
+                    if (!isPathClear(move, game)){
+                        return false;
+                    }
 
-    } else if (start_type == ROOK){
-        if (move.end.x == move.start.x){
-            if (!isPathClear(move, game, "vertical")){
-                return false;
-            }
-        } else if (move.end.y == move.start.y){
-            if (!isPathClear(move, game, "horizontal")){
-                return false;
-            }
-        }
+                } else if (start_type == ROOK){
+                    if (!isPathClear(move, game)){
+                        return false;
+                    }
 
-    } else if (start_type == QUEEN){
-        if (move.end.x == move.start.x){
-            if (!isPathClear(move, game, "vertical")){
-                return false;
-            }
-        } else if (move.end.y == move.start.y){
-            if (!isPathClear(move, game, "horizontal")){
-                return false;
-            }
-        } else if ((move.end.y - move.start.y) == (move.end.x - move.start.x) || (move.end.y - move.start.y) == -(move.end.x - move.start.x)) {
-            if (!isPathClear(move, game, "diagnal")){
-                return false;
-            }
-        }    
-    }
+                } else if (start_type == QUEEN){
+                    if (!isPathClear(move, game)){
+                        return false;
+                    }    
+                }
+
 
     std::unique_ptr<Piece> promotedPawn = nullptr;
     std::unique_ptr<Piece> captured = game.getBoard().doMove(move, promotedPawn, enPassant);
@@ -547,15 +512,20 @@ bool MoveValidator :: isLegalMove(GameState& game, const Move& move, const Colou
 std::vector <Move> MoveValidator :: getAllLegalMoves(GameState &game, Colour colour) const{
     std::vector<Move> allLegalMoves;
 
+    //Uses 4 for loops to simulate all the possible starting and endings states
     for (int i = 0; i < 8; i++){
         for (int j = 0; j < 8; j++){
-            Piece* start_object = game.getBoard().getPiece({i, j});
-            if (start_object == nullptr || start_object->getColour() != colour){
-                continue;
-            }
-            
             for (int k = 0; k < 8; k++){
                 for (int m = 0; m < 8; m++){
+                    //the start object is in {i,j} and it is moving to {k,m}
+                    Piece* start_object = game.getBoard().getPiece({i, j});
+
+                    //If there is nothing at {i,j} or the piece of {i,j} belongs to the other person, we skip it
+                    if (start_object == nullptr || start_object->getColour() != colour){
+                        continue;
+                    }
+
+                    //If it is a pawn that can be promoted, add all possible promotions that dont lead to check and are legal
                     if (start_object->getType() == PAWN && (start_object->getColour() == WHITE && m == 7 || start_object->getColour() == BLACK && m == 0)){
                         
                         Move promoteQueen = {{i, j}, {k, m}, QUEEN};
@@ -581,6 +551,7 @@ std::vector <Move> MoveValidator :: getAllLegalMoves(GameState &game, Colour col
 
 
                     } else {
+                        //otherwise just add the move of the piece from {i,j} to {k,m} if its legal
                         Move move = {{i, j}, {k, m}};
                         if (isLegalMove(game, move, colour)){
                             allLegalMoves.push_back(move);
