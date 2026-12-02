@@ -1,5 +1,6 @@
 #include "MoveValidator.h"
 #include "core/GameState.h"
+#include "core/UndoState.h"
 #include "pieces/Piece.h"
 
 // checks if there aren't any pieces in the path between the start and the end
@@ -306,11 +307,10 @@ bool MoveValidator::kingCanCastle(const Move& move, GameState& game) const {
         i += dir;
 
         Coordinate destination = {i, row};
-        Move temporaryMove = {move.start, destination};
-        std::unique_ptr<Piece> promotedPawn = nullptr;
-        std::unique_ptr<Piece> captured = game.getBoard().doMove(temporaryMove, promotedPawn, false);
+        Move temporaryMove = {move.start, destination, std::nullopt};
+        UndoState undo = game.applyUnchecked(temporaryMove);
         inCheck = isCheckState(game, colour);
-        game.getBoard().undoMove(temporaryMove, std::move(captured), promotedPawn, false);
+        game.undoMove(temporaryMove, undo);
 
         if (i == move.end.x) {
             break;
@@ -385,7 +385,7 @@ bool MoveValidator::canCastle(const Move& move, GameState& game) const {
     return true;
 }
 
-bool MoveValidator::isLegalMove(GameState& game, const Move& move, const Colour& currentTurn) const {
+bool MoveValidator::isLegalMove(GameState& game, const Move& move, Colour currentTurn) const {
     if (move.start.x >= 8 || move.start.x < 0 || move.start.y < 0 || move.start.y >= 8) {
         return false;
     }
@@ -435,16 +435,11 @@ bool MoveValidator::isLegalMove(GameState& game, const Move& move, const Colour&
         }
     }
 
-    bool enPassant = false;
-
     // pawn movement
     if (start_type == PAWN) {
-        if (!start_object->isValidMovement(move, game)) {
-            if (!checkEnPassant(move, game, currentTurn)) {
-                return false;
-            } else {
-                enPassant = true;
-            }
+        if (!start_object->isValidMovement(move, game) &&
+            !checkEnPassant(move, game, currentTurn)) {
+            return false;
         }
     }
     // king movement
@@ -482,11 +477,10 @@ bool MoveValidator::isLegalMove(GameState& game, const Move& move, const Colour&
         }
     }
 
-    std::unique_ptr<Piece> promotedPawn = nullptr;
-    std::unique_ptr<Piece> captured = game.getBoard().doMove(move, promotedPawn, enPassant);
+    UndoState undo = game.applyUnchecked(move);
     bool inCheck = isCheckState(game, currentTurn);
-    game.getBoard().undoMove(move, std::move(captured), promotedPawn, enPassant);
-    return !(inCheck);
+    game.undoMove(move, undo);
+    return !inCheck;
 }
 
 std::vector<Move> MoveValidator::getAllLegalMoves(GameState& game, Colour colour) const {

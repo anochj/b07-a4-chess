@@ -29,7 +29,7 @@ public:
     bool rookCanCastle(const Move& move, GameState& game) const;
     bool canCastle(const Move& move, GameState& game) const;
 
-    bool isLegalMove(GameState& game, const Move& move, const Colour& currentTurn) const;
+    bool isLegalMove(GameState& game, const Move& move, Colour currentTurn) const;
     std::vector<Move> getAllLegalMoves(GameState& game, Colour colour) const;
 
     bool arePawnsOnEdgeRows(GameState& game) const;
