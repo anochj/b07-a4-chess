@@ -11,7 +11,7 @@
 #include "core/Game.h"
 #include "board/Move.h"
 
-CommandHandler::CommandHandler(Game &game) : game{game} {};
+CommandHandler::CommandHandler(Game& game) : game{game} {};
 
 void CommandHandler::run() {
     std::string line;
@@ -41,28 +41,28 @@ PlayerType CommandHandler::parsePlayerType(const std::string& in) {
 
 PieceType CommandHandler::parsePieceType(char in) {
     switch (in) {
-        case 'K': 
-        case 'k': 
+        case 'K':
+        case 'k':
             return KING;
 
-        case 'Q': 
-        case 'q': 
+        case 'Q':
+        case 'q':
             return QUEEN;
 
-        case 'R': 
-        case 'r': 
+        case 'R':
+        case 'r':
             return ROOK;
 
-        case 'B': 
-        case 'b': 
+        case 'B':
+        case 'b':
             return BISHOP;
 
-        case 'N': 
-        case 'n': 
+        case 'N':
+        case 'n':
             return KNIGHT;
 
-        case 'P': 
-        case 'p': 
+        case 'P':
+        case 'p':
             return PAWN;
 
         default:
@@ -81,7 +81,7 @@ std::vector<std::string> CommandHandler::splitIntoWords(const std::string& comma
     return words;
 }
 
-void CommandHandler::execute(const std::string &command) {
+void CommandHandler::execute(const std::string& command) {
     std::vector<std::string> args = splitIntoWords(command);
 
     if (args.size() == 0)
@@ -110,8 +110,7 @@ void CommandHandler::execute(const std::string &command) {
                 throw std::invalid_argument("Expected no arguments.");
             game.startSetup();
             return;
-        }
-        else
+        } else
             throw std::invalid_argument("Unknown command: " + cmd);
 
     } catch (const std::invalid_argument& error) {
@@ -151,7 +150,7 @@ void CommandHandler::handleMove(const std::vector<std::string>& args) {
             throw std::invalid_argument("Promotion piece must be Q (Queen), R (Rook), B (Bishop), or N (Knight)");
 
         promotion = parsePieceType(args[2][0]);
-        if (*promotion == KING || *promotion == PAWN) 
+        if (*promotion == KING || *promotion == PAWN)
             throw std::invalid_argument("Promotion piece must be Q (Queen), R (Rook), B (Bishop), or N (Knight)");
     }
 
@@ -169,7 +168,7 @@ void CommandHandler::handleResignation() {
 }
 
 void CommandHandler::handleSetup(
-    const std::string &command, 
+    const std::string& command,
     const std::vector<std::string>& args
 ) {
     if (command == "+") {

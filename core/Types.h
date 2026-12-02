@@ -16,16 +16,16 @@ enum class PlayerType {
 };
 
 enum PieceType {
-    KING, 
+    KING,
     QUEEN,
     ROOK,
     BISHOP,
-    KNIGHT, 
+    KNIGHT,
     PAWN,
 };
 
 struct Coordinate {
     int x, y;
     Coordinate(int x, int y) : x{x}, y{y} {};
-    explicit Coordinate(const std::string &chess);
+    explicit Coordinate(const std::string& chess);
 };

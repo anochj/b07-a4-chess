@@ -4,7 +4,6 @@
 #include "board/Board.h"
 #include <optional>
 
-
 class GameState {
     Board board;
     Colour currentTurn = WHITE;
@@ -43,7 +42,7 @@ public:
     void checkRookMovement(const Move& move, const Board& board);
     void checkKingMovement(const Move& move, const Board& board);
     void updateCastlingRights(const Move& move, const Board& board);
-    
+
     void applyMove(const Move& move);
 
     void initCastlingRights();

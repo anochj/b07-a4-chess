@@ -1,13 +1,13 @@
 #include "Piece.h"
 
-Colour Piece :: getColour() const{
+Colour Piece::getColour() const {
     return colour;
 }
 
-PieceType Piece :: getType() const{
+PieceType Piece::getType() const {
     return type;
 }
 
-int Piece::getValue() const{
+int Piece::getValue() const {
     return value;
 }

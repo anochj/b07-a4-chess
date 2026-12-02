@@ -12,9 +12,9 @@ class Board {
 public:
     Board();
     // piece methods
-    Piece *getPiece(Coordinate coord) const;
+    Piece* getPiece(Coordinate coord) const;
     void setPiece(std::unique_ptr<Piece> piece, Coordinate coord);
-    void movePiece(const Move &move);
+    void movePiece(const Move& move);
 
     std::unique_ptr<Piece> doMove(const Move& move, std::unique_ptr<Piece>& promotedPawn, bool enPassant);
     void undoMove(const Move& move, std::unique_ptr<Piece> captured, std::unique_ptr<Piece>& promotedPawn, bool enPassant);

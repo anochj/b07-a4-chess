@@ -8,8 +8,8 @@ Coordinate::Coordinate(const std::string& chess) {
     x = chess[0] - 'a'; // should make it start at 0
     y = chess[1] - '1';
 
-    if (0 > x || x >= 8) 
+    if (0 > x || x >= 8)
         throw std::invalid_argument("Out of range. Only letters from a to h are allowed.");
-    if (0 > y || y >= 8) 
+    if (0 > y || y >= 8)
         throw std::invalid_argument("Out of range. Only ints from 1 to 8 are allowed.");
 }
