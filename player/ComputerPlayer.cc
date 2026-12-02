@@ -32,7 +32,7 @@ Move ComputerPlayer::getMove(GameState& state){
     } else if (level == 4) {
         return getMinimaxMove(state, potMoves, 2);
     } else if (level == 5) {
-        return getMinimaxMove(state, potMoves, 4);
+        return getMinimaxMove(state, potMoves, 3);
     }
     else{
         throw invalid_argument("Computer level not implemented.");
