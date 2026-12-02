@@ -8,7 +8,7 @@ class ComputerPlayer : public Player{
     int evaluateMove(GameState& state, const Move& move);
     float evaluateBoard(GameState &state);
     float minimax(GameState &state, Colour turn, int depth);
-    Move getMinimaxMove(GameState &state, const std::vector<Move> &potMoves);
+    Move getMinimaxMove(GameState &state, const std::vector<Move> &potMoves, int depth);
     Move getBestMove(GameState &state, const std::vector<Move> &potMoves);
 
 public:

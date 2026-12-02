@@ -12,6 +12,7 @@ enum class PlayerType {
     COMPUTER2,
     COMPUTER3,
     COMPUTER4,
+    COMPUTER5,
 };
 
 enum PieceType {

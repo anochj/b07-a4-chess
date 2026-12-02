@@ -27,12 +27,15 @@ Move ComputerPlayer::getMove(GameState& state){
         int ind =rand()% potMoves.size(); //randomly picks an index from the possible moves
         return potMoves[ind];
     }
-    if(level == 2 || level == 3){
+    else if(level == 2 || level == 3){
         return getBestMove(state, potMoves);
+    } else if (level == 4) {
+        return getMinimaxMove(state, potMoves, 2);
+    } else if (level == 5) {
+        return getMinimaxMove(state, potMoves, 4);
     }
     else{
         throw invalid_argument("Computer level not implemented.");
-
     }
 }
 
@@ -196,11 +199,11 @@ float ComputerPlayer::minimax(GameState &state, Colour turn, int depth) {
     return score;
 }
 
-Move ComputerPlayer::getMinimaxMove(GameState &state, const std::vector<Move> &potMoves) {
+Move ComputerPlayer::getMinimaxMove(GameState &state, const std::vector<Move> &potMoves, int depth) {
     Board &board = state.getBoard();
     MoveValidator validator;
     Colour opp = colour == WHITE ? BLACK : WHITE;
-    
+
     float bestScore = -12345678;
     Move bestMove = potMoves[0];
 
@@ -218,7 +221,7 @@ Move ComputerPlayer::getMinimaxMove(GameState &state, const std::vector<Move> &p
         unique_ptr<Piece> promotedPawn;
         unique_ptr<Piece> captured = board.doMove(move, promotedPawn, enPassant);
 
-        float moveScore = minimax(state, opp, 2);
+        float moveScore = minimax(state, opp, depth);
         if (moveScore > bestScore) {
             bestScore = moveScore;
             bestMove = move;

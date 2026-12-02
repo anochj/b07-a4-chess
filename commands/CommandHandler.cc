@@ -32,6 +32,8 @@ PlayerType CommandHandler::parsePlayerType(const std::string& in) {
         return PlayerType::COMPUTER3;
     } else if (in == "computer4") {
         return PlayerType::COMPUTER4;
+    } else if (in == "computer4") {
+        return PlayerType::COMPUTER5;
     } else {
         throw std::invalid_argument(in + " is not a valid player type");
     }

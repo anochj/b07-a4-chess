@@ -46,6 +46,12 @@ std::unique_ptr<Player> Game::createPlayer(const PlayerType type, const Colour c
         return std::make_unique<ComputerPlayer>(colour, 2);
     else if(type== PlayerType::COMPUTER3)
         return std::make_unique<ComputerPlayer>(colour, 3);
+    else if(type== PlayerType::COMPUTER3)
+        return std::make_unique<ComputerPlayer>(colour, 3); 
+    else if(type== PlayerType::COMPUTER4)
+        return std::make_unique<ComputerPlayer>(colour, 4);
+    else if(type== PlayerType::COMPUTER5)
+        return std::make_unique<ComputerPlayer>(colour, 5);
     else{
         throw std::invalid_argument("Computer level not done with implementatoin");
     }
