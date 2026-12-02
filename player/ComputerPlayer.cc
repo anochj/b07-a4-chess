@@ -1,11 +1,10 @@
 #include "ComputerPlayer.h"
 #include "board/MoveValidator.h"
 #include "core/Types.h"
+#include "core/UndoState.h"
 #include <vector>
 #include <cstdlib>
 #include <stdexcept>
-#include <memory>
-#include <utility>
 
 using namespace std;
 
@@ -63,8 +62,7 @@ int ComputerPlayer::evaluateMove(GameState& state, const Move& move) {
         attacked = validator.isAttacked(state, move.start, opp);
 
     // temp moves (will not affect the board after)
-    unique_ptr<Piece> promotedPawn;
-    unique_ptr<Piece> captured = board.doMove(move, promotedPawn, enPassant);
+    UndoState undo = state.applyUnchecked(move);
 
     if (validator.isCheckState(state, opp))
         score += 5;
@@ -78,7 +76,7 @@ int ComputerPlayer::evaluateMove(GameState& state, const Move& move) {
             score += ownValue; // if a move stops an attack add to score
     }
 
-    board.undoMove(move, std::move(captured), promotedPawn, enPassant);
+    state.undoMove(move, undo);
 
     return score;
 }
@@ -144,7 +142,6 @@ float ComputerPlayer::evaluateBoard(GameState& state) {
 }
 
 float ComputerPlayer::minimax(GameState& state, Colour turn, int depth, float alpha, float beta) {
-    Board& board = state.getBoard();
     MoveValidator validator;
     vector<Move> potMoves = validator.getAllLegalMoves(state, turn);
 
@@ -162,19 +159,10 @@ float ComputerPlayer::minimax(GameState& state, Colour turn, int depth, float al
     float score = turn == colour ? -53029 : 53029;
 
     for (Move move : potMoves) {
-        Piece* own = board.getPiece(move.start);
-        Piece* targ = board.getPiece(move.end);
-
-        bool enPassant = false;
-        if (own->getType() == PAWN && targ == nullptr) {
-            enPassant = validator.checkEnPassant(move, state, turn);
-        }
-
         // temp moves (will not affect the board after)
-        unique_ptr<Piece> promotedPawn;
-        unique_ptr<Piece> captured = board.doMove(move, promotedPawn, enPassant);
+        UndoState undo = state.applyUnchecked(move);
 
-        Colour nextTurn = turn == WHITE ? BLACK : WHITE;
+        Colour nextTurn = state.getCurrentTurn();
         float evalScore = minimax(state, nextTurn, depth - 1, alpha, beta);
 
         if (turn == colour) {
@@ -187,7 +175,7 @@ float ComputerPlayer::minimax(GameState& state, Colour turn, int depth, float al
             beta = score <= beta ? score : beta;
         }
 
-        board.undoMove(move, std::move(captured), promotedPawn, enPassant);
+        state.undoMove(move, undo);
 
         if (alpha >= beta)
             break;
@@ -197,33 +185,20 @@ float ComputerPlayer::minimax(GameState& state, Colour turn, int depth, float al
 }
 
 Move ComputerPlayer::getMinimaxMove(GameState& state, const std::vector<Move>& potMoves, int depth) {
-    Board& board = state.getBoard();
-    MoveValidator validator;
-    Colour opp = colour == WHITE ? BLACK : WHITE;
-
     float bestScore = -12345678;
     Move bestMove = potMoves[0];
 
     for (Move move : potMoves) {
-        Piece* own = board.getPiece(move.start);
-        Piece* targ = board.getPiece(move.end);
-
-        bool enPassant = false;
-        if (own->getType() == PAWN && targ == nullptr) {
-            enPassant = validator.checkEnPassant(move, state, colour);
-        }
-
         // temp moves (will not affect the board after)
-        unique_ptr<Piece> promotedPawn;
-        unique_ptr<Piece> captured = board.doMove(move, promotedPawn, enPassant);
+        UndoState undo = state.applyUnchecked(move);
 
-        float moveScore = minimax(state, opp, depth, bestScore, 10000);
+        float moveScore = minimax(state, state.getCurrentTurn(), depth, bestScore, 10000);
+        state.undoMove(move, undo);
+
         if (moveScore > bestScore) {
             bestScore = moveScore;
             bestMove = move;
         }
-
-        board.undoMove(move, std::move(captured), promotedPawn, enPassant);
     }
 
     return bestMove;
