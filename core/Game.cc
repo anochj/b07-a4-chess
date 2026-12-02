@@ -10,6 +10,7 @@
 #include "pieces/Bishop.h"
 #include "pieces/Knight.h"
 #include "pieces/Pawn.h"
+#include "core/UndoState.h"
 
 #include <stdexcept>
 #include <iostream>
@@ -65,6 +66,8 @@ void Game::startGame(const PlayerType whiteType, const PlayerType blackType) {
         currentGame = std::make_unique<GameState>();
     }
 
+    history.clear(); // clear the undo/redo history between games
+
     // creates players
     whitePlayer = createPlayer(whiteType, WHITE);
     blackPlayer = createPlayer(blackType, BLACK);
@@ -86,6 +89,8 @@ void Game::endGame() {
     currentGame.reset();
     whitePlayer.reset();
     blackPlayer.reset();
+
+    history.clear(); // clear the undo/redo history at the end of the game
 
     isRunning = false;
 }
@@ -121,9 +126,12 @@ void Game::makeMove() {
     // get move from the computer, apply it, display board and status
     Move move = player->getMove(*currentGame);
 
-    currentGame->applyMove(move);
-    currentGame->getBoard().display();
-    printStatus();
+
+    history.record(
+        move, 
+        currentGame->applyMove(move) // records and applies the move
+    );
+    printTurn();
 }
 
 // move method for players
@@ -138,9 +146,31 @@ void Game::makeMove(const Move move) {
     if (!player->isHuman())
         throw std::invalid_argument("Computer player needs no input.");
 
-    currentGame->applyMove(move);
-    currentGame->getBoard().display();
-    printStatus();
+    history.record(
+        move,
+        currentGame->applyMove(move) // record and apply move
+    );
+    printTurn();
+}
+
+void Game::undoMove() {
+    if (!isGameRunning())
+        throw std::invalid_argument("Can't undo move. No game is running.");
+
+    if (!history.undo(*currentGame))
+        throw std::invalid_argument("Can't undo move.");
+
+    printTurn();
+}
+
+void Game::redoMove() {
+    if (!isGameRunning())
+        throw std::invalid_argument("Can't redo move. No game is running.");
+
+    if (!history.redo(*currentGame))
+        throw std::invalid_argument("Can't redo move.");
+
+    printTurn();
 }
 
 void Game::startSetup() {
@@ -256,4 +286,9 @@ void Game::printStatus() {
     } else if (validator.isCheckState(*currentGame, currentTurn)) {
         std::cout << (currentTurn == WHITE ? "White" : "Black") << " is in check." << std::endl;
     }
+}
+
+void Game::printTurn() {
+    currentGame->getBoard().display();
+    printStatus();
 }

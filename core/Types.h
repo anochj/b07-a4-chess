@@ -27,5 +27,9 @@ enum PieceType {
 struct Coordinate {
     int x, y;
     Coordinate(int x, int y) : x{x}, y{y} {};
+    // constructor that allows you to create coordinate in chess notation
+    // ex. a1 = {0,0}
     explicit Coordinate(const std::string& chess);
+    // operator to compare coordinates
+    bool operator==(const Coordinate& other) const = default;
 };

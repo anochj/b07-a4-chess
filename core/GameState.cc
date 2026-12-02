@@ -205,12 +205,12 @@ void GameState::updateCastlingRights(const Move& move, const Board& board) {
     checkKingMovement(move, board);
 }
 
-void GameState::applyMove(const Move& move) {
+UndoState GameState::applyMove(const Move& move) {
     MoveValidator validator;
     if (!validator.isLegalMove(*this, move, currentTurn))
         throw std::invalid_argument("Cannot make illegal move.");
 
-    applyUnchecked(move);
+    return applyUnchecked(move);
 }
 
 UndoState GameState::applyUnchecked(const Move& move) {
