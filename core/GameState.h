@@ -1,6 +1,7 @@
 #pragma once
 
 #include "core/Types.h"
+#include "core/UndoState.h"
 #include "board/Board.h"
 #include <optional>
 
@@ -44,6 +45,9 @@ public:
     void updateCastlingRights(const Move& move, const Board& board);
 
     void applyMove(const Move& move);
+
+    UndoState applyUnchecked(const Move &move);
+    void undoMove(const Move &move, UndoState &undo);
 
     void initCastlingRights();
 };

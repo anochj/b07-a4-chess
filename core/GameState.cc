@@ -1,5 +1,6 @@
-#include "GameState.h"
+#include "core/GameState.h"
 #include "board/MoveValidator.h"
+#include "core/UndoState.h"
 
 // constructor that calls the method to set up the board from board and sets all the default castling values to true because no piece has been moved yet
 GameState::GameState() {
@@ -206,36 +207,80 @@ void GameState::updateCastlingRights(const Move& move, const Board& board) {
 
 void GameState::applyMove(const Move& move) {
     MoveValidator validator;
-
-    // check if the move is legal
     if (!validator.isLegalMove(*this, move, currentTurn))
         throw std::invalid_argument("Cannot make illegal move.");
 
-    Piece* piece = board.getPiece(move.start);
-    PieceType type = piece->getType();
+    applyUnchecked(move);
+}
 
-    bool isCastling =
-        type == KING &&
-        move.start.x == 4 &&
-        move.start.y == move.end.y &&
-        (move.end.x == 2 || move.end.x == 6);
+UndoState GameState::applyUnchecked(const Move& move) {
+    PieceType type = board.getPiece(move.start)->getType();
 
-    bool isEnPassant =
-        type == PAWN &&
-        move.start.x != move.end.x &&
-        board.getPiece(move.end) == nullptr;
+    // create a undo state to save what we did
+    UndoState undoState{
+        .previousTurn = currentTurn,
+        .previousEnPassant = enPassantTarget,
+        .canPrevBlackQueenSideCastle = canBlackQueenSideCastle,
+        .canPrevBlackKingSideCastle = canBlackKingSideCastle,
+        .canPrevWhiteQueenSideCastle = canWhiteQueenSideCastle,
+        .canPrevWhiteKingSideCastle = canWhiteKingSideCastle,
+        .captured = nullptr,
+        .promotedPawn = nullptr,
+        .wasCastling =
+            type == KING &&
+            move.start.x == 4 &&
+            move.start.y == move.end.y &&
+            (move.end.x == 2 || move.end.x == 6),
+        .wasEnPassant =
+            type == PAWN &&
+            move.start.x != move.end.x &&
+            board.getPiece(move.end) == nullptr
+    };
 
     updateCastlingRights(move, board);
     updateEnPassantTarget(move, board);
 
-    std::unique_ptr<Piece> promotedPawn;
-    board.doMove(move, promotedPawn, isEnPassant);
+    undoState.captured = board.doMove(
+        move, undoState.promotedPawn, undoState.wasEnPassant
+    );
 
-    if (isCastling) {
+    if (undoState.wasCastling)
         board.moveRookForCastle(move);
-    }
 
     currentTurn = currentTurn == WHITE ? BLACK : WHITE;
+    return undoState;
+}
+
+void GameState::undoMove(const Move& move, UndoState& undo) {
+    // put rook back into original square
+    if (undo.wasCastling) {
+        int rookFrom = move.end.x == 6 ? 5 : 3;
+        int rookTo = move.end.x == 6 ? 7 : 0;
+
+        board.movePiece({
+            {rookFrom, move.start.y},
+            {rookTo, move.start.y},
+            std::nullopt
+        });
+    }
+
+    // restore the move
+    board.undoMove(
+        move,
+        std::move(undo.captured),
+        undo.promotedPawn,
+        undo.wasEnPassant
+    );
+
+    // update states
+    currentTurn = undo.previousTurn;
+    enPassantTarget = undo.previousEnPassant;
+
+    // update the castling rights
+    canBlackQueenSideCastle = undo.canPrevBlackQueenSideCastle;
+    canBlackKingSideCastle = undo.canPrevBlackKingSideCastle;
+    canWhiteQueenSideCastle = undo.canPrevWhiteQueenSideCastle;
+    canWhiteKingSideCastle = undo.canPrevWhiteKingSideCastle;
 }
 
 void GameState::initCastlingRights() {

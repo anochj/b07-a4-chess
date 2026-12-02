@@ -1,4 +1,4 @@
-#include "Game.h"
+#include "core/Game.h"
 #include "player/Player.h"
 #include "player/HumanPlayer.h"
 #include "player/ComputerPlayer.h"
