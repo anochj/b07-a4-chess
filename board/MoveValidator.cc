@@ -430,7 +430,8 @@ bool MoveValidator::isLegalMove(GameState& game, const Move& move, Colour curren
         }
     } else {
         // checking if a promotion is required
-        if (start_type == PAWN && currentTurn == WHITE && move.end.y == 7 || start_type == PAWN && currentTurn == BLACK && move.end.y == 0) {
+        if ((start_type == PAWN && currentTurn == WHITE && move.end.y == 7) ||
+            (start_type == PAWN && currentTurn == BLACK && move.end.y == 0)) {
             return false;
         }
     }
@@ -501,7 +502,9 @@ std::vector<Move> MoveValidator::getAllLegalMoves(GameState& game, Colour colour
                 for (int m = 0; m < 8; m++) {
 
                     // If it is a pawn that can be promoted, add all possible promotions that dont lead to check and are legal
-                    if (start_object->getType() == PAWN && (start_object->getColour() == WHITE && m == 7 || start_object->getColour() == BLACK && m == 0)) {
+                    if (start_object->getType() == PAWN &&
+                        ((start_object->getColour() == WHITE && m == 7) ||
+                         (start_object->getColour() == BLACK && m == 0))) {
                         Move promoteQueen = {{i, j}, {k, m}, QUEEN};
                         if (isLegalMove(game, promoteQueen, colour)) {
                             allLegalMoves.push_back(promoteQueen);
