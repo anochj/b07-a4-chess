@@ -308,3 +308,43 @@ void GameState::initCastlingRights() {
         e8->getColour() == BLACK && e8->getType() == KING &&
         a8->getColour() == BLACK && a8->getType() == ROOK;
 }
+
+float GameState::evaluate(Colour perspective) const {
+    float score = 0;
+    const Board& board = getBoard();
+    Colour oppColour = perspective == WHITE ? BLACK : WHITE;
+
+    // checkmate score & stalemate
+    MoveValidator validator;
+
+    // check score boost
+    if (validator.isCheckState(*this, perspective)) {
+        score += -2.f;
+    } else if (validator.isCheckState(*this, oppColour)) {
+        score += 2.f;
+    }
+
+    // score based on pieces on board
+    for (int i = 0; i < 8; i++) {
+        for (int j = 0; j < 8; j++) {
+            Piece* piece = board.getPiece({i, j});
+            if (!piece)
+                continue;
+            Colour pieceColour = piece->getColour();
+
+            // attack modifier
+            bool isAttacked = validator.isAttacked(
+                *this,
+                {i, j},
+                pieceColour == WHITE ? BLACK : WHITE // attacked by opposite colour
+            );
+
+            float attackModifier = isAttacked ? 0.75f : 1.0f;
+
+            int pieceVal = piece->getValue();
+            score += (pieceColour == perspective ? pieceVal : -pieceVal) * attackModifier;
+        }
+    }
+
+    return score;
+}

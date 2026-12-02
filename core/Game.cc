@@ -292,3 +292,17 @@ void Game::printTurn() {
     currentGame->getBoard().display();
     printStatus();
 }
+
+void Game::printEval() {
+    if (!isGameRunning())
+        return;
+        
+    float eval = currentGame->evaluate(WHITE);
+    if (eval == 0) {
+        std::cout << "It's a tied game.\n";
+    } else if (eval > 0) {
+        std::cout << "White has the advantage! (+" << eval << ")\n";
+    } else if (eval < 0) {
+        std::cout << "Black has the advantage! (" << eval << ")\n";
+    }
+}

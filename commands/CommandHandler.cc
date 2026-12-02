@@ -121,6 +121,11 @@ void CommandHandler::execute(const std::string& command) {
                 throw std::invalid_argument("Expected no arguments.");
             game.redoMove();
         }
+        else if (cmd == "eval" || cmd == "evaluate") {
+            if (!args.empty())
+                throw std::invalid_argument("Expected no arguments.");
+            game.printEval();
+        }
         else
             throw std::invalid_argument("Unknown command: " + cmd);
 

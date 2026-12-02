@@ -50,4 +50,6 @@ public:
     void undoMove(const Move &move, UndoState &undo);
 
     void initCastlingRights();
+
+    float evaluate(Colour perspective) const; // method to see who's winning
 };

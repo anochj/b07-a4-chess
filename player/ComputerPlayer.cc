@@ -101,46 +101,6 @@ Move ComputerPlayer::getBestMove(GameState& state, const vector<Move>& potMoves)
 }
 
 // minimax algorithm
-float ComputerPlayer::evaluateBoard(GameState& state) {
-    float score = 0;
-    Board& board = state.getBoard();
-    Colour oppColour = colour == WHITE ? BLACK : WHITE;
-
-    // checkmate score & stalemate
-    MoveValidator validator;
-
-    // check score boost
-    if (validator.isCheckState(state, colour)) {
-        score += -2.f;
-    } else if (validator.isCheckState(state, oppColour)) {
-        score += 2.f;
-    }
-
-    // score based on pieces on board
-    for (int i = 0; i < 8; i++) {
-        for (int j = 0; j < 8; j++) {
-            Piece* piece = board.getPiece({i, j});
-            if (!piece)
-                continue;
-            Colour pieceColour = piece->getColour();
-
-            // attack modifier
-            bool isAttacked = validator.isAttacked(
-                state,
-                {i, j},
-                pieceColour == WHITE ? BLACK : WHITE // attacked by opposite colour
-            );
-
-            float attackModifier = isAttacked ? 0.75f : 1.0f;
-
-            int pieceVal = piece->getValue();
-            score += (pieceColour == colour ? pieceVal : -pieceVal) * attackModifier;
-        }
-    }
-
-    return score;
-}
-
 float ComputerPlayer::minimax(GameState& state, Colour turn, int depth, float alpha, float beta) {
     MoveValidator validator;
     vector<Move> potMoves = validator.getAllLegalMoves(state, turn);
@@ -154,7 +114,7 @@ float ComputerPlayer::minimax(GameState& state, Colour turn, int depth, float al
     }
 
     if (depth <= 0)
-        return evaluateBoard(state);
+        return state.evaluate(colour);
 
     float score = turn == colour ? -53029 : 53029;
 

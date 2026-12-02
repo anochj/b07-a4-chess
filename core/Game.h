@@ -52,4 +52,5 @@ public:
     void printScores();
     void printStatus(); // prints check, checkmate or stalemate and ends game
     void printBoard();
+    void printEval(); // prints who is winning
 };
