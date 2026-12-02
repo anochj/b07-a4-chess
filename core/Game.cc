@@ -65,12 +65,16 @@ void Game::startGame(const PlayerType whiteType, const PlayerType blackType) {
         currentGame = std::make_unique<GameState>();
     }
 
+    // creates players
     whitePlayer = createPlayer(whiteType, WHITE);
     blackPlayer = createPlayer(blackType, BLACK);
 
     isRunning = true;
-    currentGame->initCastlingRights();
+    currentGame->initCastlingRights(); // sets all the castling flags to default
     currentGame->getBoard().display();
+
+    // prints if anyone is in check or not
+    // needed for custom setup
     printStatus();
 }
 
@@ -78,6 +82,7 @@ void Game::endGame() {
     if (!isGameRunning())
         throw std::invalid_argument("Cannot end game. No game is running.");
 
+    // frees smart pointers
     currentGame.reset();
     whitePlayer.reset();
     blackPlayer.reset();
@@ -89,6 +94,7 @@ void Game::resign() {
     if (!isGameRunning())
         throw std::invalid_argument("Cannot resign. No game is running.");
 
+    // increment the score
     Colour currentTurn = currentGame->getCurrentTurn();
     if (currentTurn == WHITE) {
         blackScore++;
@@ -108,9 +114,11 @@ void Game::makeMove() {
     Colour currentColour = currentGame->getCurrentTurn();
     Player* player = currentColour == WHITE ? whitePlayer.get() : blackPlayer.get();
 
+    // make sure the current turn's player is a computer
     if (player->isHuman())
         throw std::invalid_argument("Human player needs input.");
 
+    // get move from the computer, apply it, display board and status
     Move move = player->getMove(*currentGame);
 
     currentGame->applyMove(move);
@@ -118,6 +126,7 @@ void Game::makeMove() {
     printStatus();
 }
 
+// move method for players
 void Game::makeMove(const Move move) {
     if (!isGameRunning())
         throw std::invalid_argument("Cannot make move. No game is running.");
@@ -125,6 +134,7 @@ void Game::makeMove(const Move move) {
     Colour currentColour = currentGame->getCurrentTurn();
     Player* player = currentColour == WHITE ? whitePlayer.get() : blackPlayer.get();
 
+    // make sure the current turn's player is a human
     if (!player->isHuman())
         throw std::invalid_argument("Computer player needs no input.");
 
@@ -152,7 +162,7 @@ void Game::endSetup() {
     if (validator.numberOfKings(*currentGame, WHITE) != 1 || validator.numberOfKings(*currentGame, BLACK) != 1)
         throw std::invalid_argument("The board must contain exactly one white king and exactly one black king.");
 
-    // isCheckState
+    // kings can't be in check
     if (validator.isCheckState(*currentGame, WHITE) || validator.isCheckState(*currentGame, BLACK))
         throw std::invalid_argument("The kings cannot be in check.");
 

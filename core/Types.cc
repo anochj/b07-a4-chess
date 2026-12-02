@@ -1,6 +1,8 @@
 #include "Types.h"
 #include <stdexcept>
 
+// so you can create a coordinate from chess notation
+// ex. a1 = {0, 0}
 Coordinate::Coordinate(const std::string& chess) {
     if (chess.size() != 2)
         throw std::invalid_argument("Chess notation requires only 2 characters");
