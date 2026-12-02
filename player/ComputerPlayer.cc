@@ -1,8 +1,9 @@
 #include "ComputerPlayer.h"
 #include "board/MoveValidator.h"
+#include "core/Types.h"
 #include <vector>
 #include <cstdlib>
-#include  <stdexcept>
+#include <stdexcept>
 #include <memory>
 #include <utility>
 
@@ -13,7 +14,6 @@ ComputerPlayer::ComputerPlayer(Colour colour, int level) : Player{colour}, level
 bool ComputerPlayer::isHuman() const{
     return false;
 }
-
 
 Move ComputerPlayer::getMove(GameState& state){
     MoveValidator validator;
@@ -28,7 +28,7 @@ Move ComputerPlayer::getMove(GameState& state){
         return potMoves[ind];
     }
     if(level == 2 || level == 3){
-        return getBestMove(state, potMoves, validator);
+        return getBestMove(state, potMoves);
     }
     else{
         throw invalid_argument("Computer level not implemented.");
@@ -36,17 +36,13 @@ Move ComputerPlayer::getMove(GameState& state){
     }
 }
 
-int ComputerPlayer::evaluateMove(GameState& state, const Move& move, MoveValidator& validator){
+int ComputerPlayer::evaluateMove(GameState& state, const Move& move){
+    MoveValidator validator;
     int score = 0;
     Board &board = state.getBoard();
-    Colour opp = BLACK; //figure out which color we are
-    if(colour == WHITE)
-        opp = BLACK;
-    else{
-        opp = WHITE;    
-    }
+    Colour opp = colour == WHITE ? BLACK : WHITE;
 
-    Piece* own =board.getPiece(move.start);
+    Piece* own = board.getPiece(move.start);
     Piece* targ = board.getPiece(move.end); // checks if the end of the move has a piece on it or not
 
     int ownValue = own->getValue();
@@ -69,15 +65,15 @@ int ComputerPlayer::evaluateMove(GameState& state, const Move& move, MoveValidat
     unique_ptr<Piece> promotedPawn;
     unique_ptr<Piece> captured = board.doMove(move, promotedPawn, enPassant);
 
-    if(validator.isCheckState(state, opp) == true)
+    if(validator.isCheckState(state, opp))
         score +=5;
 
     if(level == 3){
         bool nowAttack = validator.isAttacked(state, move.end, opp);
-        if(nowAttack == true)
+        if(nowAttack)
             score -= ownValue; //if a move opens an attack then remove from score
         
-        else if(attacked == true)
+        else if (attacked)
             score += ownValue; //if a move stops an attack add to score
     }
 
@@ -87,14 +83,12 @@ int ComputerPlayer::evaluateMove(GameState& state, const Move& move, MoveValidat
     
 }
 
-Move ComputerPlayer::getBestMove(GameState& state, const vector<Move>& potMoves, MoveValidator& validator){
-
-    int best = -53029;
+Move ComputerPlayer::getBestMove(GameState& state, const vector<Move>& potMoves){
+    int best = -53029; // small num
     vector<Move> bestMoves;
 
-    for(int i =0; i<potMoves.size(); i++){
-        Move move = potMoves[i];
-        int score = evaluateMove(state, move, validator);
+    for (const Move& move : potMoves) {
+        int score = evaluateMove(state, move);
         if(score > best){
             best = score;
             bestMoves.clear();
@@ -109,3 +103,129 @@ Move ComputerPlayer::getBestMove(GameState& state, const vector<Move>& potMoves,
     return bestMoves[ind];
 }    
 
+
+// minimax algorithm
+float ComputerPlayer::evaluateBoard(GameState& state) {
+    float score = 0;
+    Board &board = state.getBoard();
+    Colour oppColour = colour == WHITE ? BLACK : WHITE;
+
+    // checkmate score & stalemate
+    MoveValidator validator;
+    if (validator.isCheckmate(state, colour)) {
+        return -1000.f;
+    } else if (validator.isCheckmate(state, oppColour)) {
+        return 1000.f;
+    } else if (validator.isStalemate(state, colour) || validator.isStalemate(state, oppColour)) {
+        return 0.f;
+    }
+
+    // check score boost
+    if (validator.isCheckState(state, colour)) {
+        score += -2.f;
+    } else if (validator.isCheckState(state, oppColour)) {
+        score += 2.f;
+    }
+
+    // score based on pieces on board
+    for (int i = 0; i < 8; i++) {
+        for (int j = 0; j < 8; j++) {
+            Piece *piece = board.getPiece({i, j});
+            if (!piece)
+                continue;
+            Colour pieceColour = piece->getColour();
+
+            // attack modifier
+            bool isAttacked = validator.isAttacked(
+                state,
+                {i, j},
+                pieceColour == WHITE ? BLACK : WHITE // attacked by opposite colour
+            );
+
+            float attackModifier = isAttacked ? 0.75f : 1.0f;
+
+            int pieceVal = piece->getValue();
+            score += (pieceColour == colour ? pieceVal : -pieceVal) * attackModifier;
+        }
+    }
+
+    return score;
+}
+
+float ComputerPlayer::minimax(GameState &state, Colour turn, int depth) {
+    Board &board = state.getBoard();
+    MoveValidator validator;
+    vector<Move> potMoves = validator.getAllLegalMoves(state, turn);
+
+    if (potMoves.empty()) {
+        if (validator.isCheckState(state, turn))
+            return turn == colour ? -1000.f : 1000.f;
+
+        return 0.f;
+    }
+
+    if (depth <= 0)
+        return evaluateBoard(state);
+
+    float score = turn == colour ? -53029 : 53029;
+
+    for (Move move : potMoves) {
+        Piece* own = board.getPiece(move.start);
+        Piece* targ = board.getPiece(move.end);
+
+        bool enPassant = false;
+        if(own->getType() == PAWN && targ == nullptr){
+            enPassant = validator.checkEnPassant(move, state, turn);
+        }
+        
+        //temp moves (will not affect the board after)
+        unique_ptr<Piece> promotedPawn;
+        unique_ptr<Piece> captured = board.doMove(move, promotedPawn, enPassant);
+
+        Colour nextTurn = turn == WHITE ? BLACK : WHITE;
+        float evalScore = minimax(state, nextTurn, depth - 1);
+        if (turn == colour) {
+            score = score >= evalScore ? score : evalScore; // max
+        } else {
+            score = score <= evalScore ? score : evalScore; // min
+        }
+
+        board.undoMove(move, std::move(captured), promotedPawn, enPassant);
+    }
+
+    return score;
+}
+
+Move ComputerPlayer::getMinimaxMove(GameState &state, const std::vector<Move> &potMoves) {
+    Board &board = state.getBoard();
+    MoveValidator validator;
+    Colour opp = colour == WHITE ? BLACK : WHITE;
+    
+    float bestScore = -12345678;
+    Move bestMove = potMoves[0];
+
+    for (Move move : potMoves) {
+
+        Piece* own = board.getPiece(move.start);
+        Piece* targ = board.getPiece(move.end);
+
+        bool enPassant = false;
+        if(own->getType() == PAWN && targ == nullptr){
+            enPassant = validator.checkEnPassant(move, state, colour);
+        }
+        
+        //temp moves (will not affect the board after)
+        unique_ptr<Piece> promotedPawn;
+        unique_ptr<Piece> captured = board.doMove(move, promotedPawn, enPassant);
+
+        float moveScore = minimax(state, opp, 2);
+        if (moveScore > bestScore) {
+            bestScore = moveScore;
+            bestMove = move;
+        }
+
+        board.undoMove(move, std::move(captured), promotedPawn, enPassant);
+    }
+
+    return bestMove;
+}
