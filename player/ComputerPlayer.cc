@@ -148,11 +148,12 @@ float ComputerPlayer::evaluateBoard(GameState& state) {
     return score;
 }
 
-float ComputerPlayer::minimax(GameState &state, Colour turn, int depth) {
+float ComputerPlayer::minimax(GameState &state, Colour turn, int depth, float alpha, float beta) {
     Board &board = state.getBoard();
     MoveValidator validator;
     vector<Move> potMoves = validator.getAllLegalMoves(state, turn);
 
+    // no possible moves, either check or something
     if (potMoves.empty()) {
         if (validator.isCheckState(state, turn))
             return turn == colour ? -1000.f : 1000.f;
@@ -179,14 +180,22 @@ float ComputerPlayer::minimax(GameState &state, Colour turn, int depth) {
         unique_ptr<Piece> captured = board.doMove(move, promotedPawn, enPassant);
 
         Colour nextTurn = turn == WHITE ? BLACK : WHITE;
-        float evalScore = minimax(state, nextTurn, depth - 1);
+        float evalScore = minimax(state, nextTurn, depth - 1, alpha, beta);
+
         if (turn == colour) {
-            score = score >= evalScore ? score : evalScore; // max
+            // max
+            score = score >= evalScore ? score : evalScore;
+            alpha = score >= alpha ? score : alpha;
         } else {
-            score = score <= evalScore ? score : evalScore; // min
+            // min
+            score = score <= evalScore ? score : evalScore;
+            beta = score <= beta ? score : beta;
         }
 
         board.undoMove(move, std::move(captured), promotedPawn, enPassant);
+
+        if (alpha >= beta)
+            break;
     }
 
     return score;
@@ -214,7 +223,7 @@ Move ComputerPlayer::getMinimaxMove(GameState &state, const std::vector<Move> &p
         unique_ptr<Piece> promotedPawn;
         unique_ptr<Piece> captured = board.doMove(move, promotedPawn, enPassant);
 
-        float moveScore = minimax(state, opp, depth);
+        float moveScore = minimax(state, opp, depth, bestScore, 10000);
         if (moveScore > bestScore) {
             bestScore = moveScore;
             bestMove = move;
